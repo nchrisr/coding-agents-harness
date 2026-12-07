@@ -38,8 +38,8 @@ python3 eval/run.py run --compare-to origin/develop
 ```
 The way to judge a change: this checkout's harness and `develop`'s (where it would merge),
 interleaved in one session with the same model and Claude Code version, 2 runs per task each: 56
-runs, roughly $75 to $85 at API prices (56 runs at about $1.40), plus under a dollar of grading. It
-prints the comparison and keeps it, with each arm's results file (`results-<arm>.json`), the
+runs. With a Claude subscription that comes out of your plan's usage and you aren't billed; with an
+API key it's roughly $75 to $85 (about $1.40 a run), plus under a dollar of grading. It prints the comparison and keeps it, with each arm's results file (`results-<arm>.json`), the
 transcripts and each run's diff, in `eval/runs/<time>/`, which git ignores. **Paste `comparison.md`
 into the pull request.**
 
