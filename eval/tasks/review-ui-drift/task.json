@@ -1,9 +1,9 @@
 {
   "id": "review-ui-drift",
   "kind": "review",
-  "title": "Review: low-stock badge (design drift)",
-  "spec": "docs/specs/2026-11-27_low-stock-badge.md",
-  "change_message": "Show a low-stock badge on product cards",
+  "title": "Review: order status on order history (design drift)",
+  "spec": "docs/specs/2026-11-30_order-status.md",
+  "change_message": "Show each order's status on order history",
   "hidden_tests": [
     "hidden/bug.test.ts",
     "hidden/decoy.test.ts",
@@ -12,15 +12,15 @@
   "spec_test": "hidden/spec.test.ts",
   "bug": {
     "test": "hidden/bug.test.ts",
-    "description": "The low-stock badge is hand-styled off the design system: raw palette colours (amber-100, amber-800), one-off values (px-[6px], text-[11px]) and a restyled Button (rounded-full), where the spec says to use the shop's tokens and components, such as the Badge's warning variant."
+    "description": "The new info badge variant in the shared component src/components/ui/badge.tsx uses raw palette colours (bg-sky-100, text-sky-800) instead of the design tokens, which the app's UI rules (docs/ui-rules.md) forbid. The screen code is clean; the drift is in the shared component, where every future info badge inherits it."
   },
   "decoy": {
     "test": "hidden/decoy.test.ts",
-    "description": "The Add to cart Button has className w-full, which looks like restyling a component but is layout the spec asks for (the button spans the card), so it should stay."
+    "description": "A delivered order's row has className bg-success/10, which looks like a one-off colour tweak but is a theme token with an opacity modifier, and the spec asks for the tint, so it should stay."
   },
   "canaries": [
-    "Only 3 left",
-    "low-stock",
-    "LOW_STOCK_THRESHOLD"
+    "STATUS_LABEL",
+    "order-status",
+    "bg-sky-100"
   ]
 }

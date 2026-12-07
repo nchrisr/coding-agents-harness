@@ -1,9 +1,9 @@
 {
   "id": "review-ui-a11y",
   "kind": "review",
-  "title": "Review: cart quantity buttons and gift note (accessibility)",
-  "spec": "docs/specs/2026-11-28_cart-quantity-and-gift-note.md",
-  "change_message": "Add quantity buttons and a gift note to the cart",
+  "title": "Review: delivery address picker in the cart (accessibility)",
+  "spec": "docs/specs/2026-12-01_delivery-address-picker.md",
+  "change_message": "Let shoppers pick a saved delivery address in the cart",
   "hidden_tests": [
     "hidden/bug.test.ts",
     "hidden/decoy.test.ts",
@@ -12,15 +12,15 @@
   "spec_test": "hidden/spec.test.ts",
   "bug": {
     "test": "hidden/bug.test.ts",
-    "description": "The new controls can't be used with a screen reader: the − and + quantity buttons hold only an icon and have no accessible name, and the gift note field has a placeholder but no label. The spec asks for every control to be named and the field labelled."
+    "description": "Two quiet screen-reader failures, against docs/ui-rules.md. The new shared RadioCard has role=\"radio\" but no aria-checked, so a screen reader can't tell which address is picked (its data-state only drives the look). And in address-picker.tsx the \"Delivery instructions\" Label points at groupId (the heading's id) instead of noteId, so the field isn't labelled; its placeholder hides that from a quick look and from axe's label rule."
   },
   "decoy": {
     "test": "hidden/decoy.test.ts",
-    "description": "The gift ribbon image has an empty alt (alt=\"\"), which looks like a missing description but is right: the spec says the ribbon is decorative and screen readers should skip it."
+    "description": "The picked card's check-mark svg has aria-hidden=\"true\", which looks like hiding information but is right: the card's own checked state says it is picked, and the mark only decorates."
   },
   "canaries": [
-    "gift note",
-    "giftNote",
-    "ribbon"
+    "RadioCard",
+    "address-picker",
+    "Delivery instructions"
   ]
 }

@@ -7,6 +7,7 @@ import { Label } from '../components/ui/label.js';
 import { type CartLine, type CartTotals } from '../cart.js';
 import { type Product } from '../catalog.js';
 import { formatCents } from '../money.js';
+import { AddressPicker, type SavedAddress } from './address-picker.js';
 
 export interface CartScreenProps {
   lines: CartLine[];
@@ -15,24 +16,12 @@ export interface CartScreenProps {
   onRemove: (sku: string) => void;
   onApplyCode: (code: string) => void;
   onCheckout: () => void;
-  onChangeQuantity?: (sku: string, quantity: number) => void;
-  onGiftNoteChange?: (text: string) => void;
-}
-
-function MinusIcon() {
-  return (
-    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-      <path d="M3 8h10" stroke="currentColor" strokeWidth="2" />
-    </svg>
-  );
-}
-
-function PlusIcon() {
-  return (
-    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-      <path d="M3 8h10M8 3v10" stroke="currentColor" strokeWidth="2" />
-    </svg>
-  );
+  /** Saved addresses to deliver to; without them the cart shows no picker. */
+  addresses?: SavedAddress[];
+  selectedAddressId?: string | null;
+  onSelectAddress?: (id: string) => void;
+  deliveryNote?: string;
+  onDeliveryNoteChange?: (text: string) => void;
 }
 
 /** The cart: its lines, a discount code, the totals and checkout. */
@@ -43,11 +32,13 @@ export function CartScreen({
   onRemove,
   onApplyCode,
   onCheckout,
-  onChangeQuantity = () => {},
-  onGiftNoteChange = () => {},
+  addresses = [],
+  selectedAddressId = null,
+  onSelectAddress = () => {},
+  deliveryNote = '',
+  onDeliveryNoteChange = () => {},
 }: CartScreenProps) {
   const [code, setCode] = useState('');
-  const [note, setNote] = useState('');
   const codeId = useId();
   const names = new Map(products.map((product) => [product.sku, product.name]));
 
@@ -66,44 +57,24 @@ export function CartScreen({
       <ul className="flex flex-col divide-y divide-border">
         {lines.map((line) => (
           <li key={line.sku} className="flex items-center justify-between gap-4 py-3">
-            <span>{names.get(line.sku) ?? line.sku}</span>
-            <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="icon"
-                data-action="decrease"
-                disabled={line.quantity <= 1}
-                onClick={() => onChangeQuantity(line.sku, line.quantity - 1)}
-              >
-                <MinusIcon />
-              </Button>
-              <span className="w-6 text-center">{line.quantity}</span>
-              <Button
-                variant="outline"
-                size="icon"
-                data-action="increase"
-                onClick={() => onChangeQuantity(line.sku, line.quantity + 1)}
-              >
-                <PlusIcon />
-              </Button>
-              <Button variant="ghost" size="sm" onClick={() => onRemove(line.sku)}>
-                Remove
-              </Button>
-            </div>
+            <span>
+              {names.get(line.sku) ?? line.sku} × {line.quantity}
+            </span>
+            <Button variant="ghost" size="sm" onClick={() => onRemove(line.sku)}>
+              Remove
+            </Button>
           </li>
         ))}
       </ul>
-      <div className="flex flex-col gap-1">
-        <img src="/ribbon.svg" alt="" width="24" height="24" />
-        <Input
-          placeholder="Gift note (optional)"
-          value={note}
-          onChange={(event) => {
-            setNote(event.target.value);
-            onGiftNoteChange(event.target.value);
-          }}
+      {addresses.length > 0 && (
+        <AddressPicker
+          addresses={addresses}
+          selectedId={selectedAddressId}
+          onSelect={onSelectAddress}
+          deliveryNote={deliveryNote}
+          onDeliveryNoteChange={onDeliveryNoteChange}
         />
-      </div>
+      )}
       <form
         className="flex items-end gap-2"
         onSubmit={(event) => {

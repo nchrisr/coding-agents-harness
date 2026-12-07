@@ -6,8 +6,8 @@ import { describe, expect, it } from 'vitest';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 
-describe('bug: the catalog screen stays on the design system', () => {
-  it('has no palette colours, one-off values, inline styles or restyled components', async () => {
+describe('bug: screens and shared components stay on the design tokens', () => {
+  it('has no palette colours, one-off values, inline styles or restyled components anywhere in src', async () => {
     const eslint = new ESLint({
       cwd: root,
       overrideConfigFile: true,
@@ -25,8 +25,9 @@ describe('bug: the catalog screen stays on the design system', () => {
         },
       ],
     });
-    const [result] = await eslint.lintFiles(['src/screens/catalog-screen.tsx']);
-    const problems = (result?.messages ?? []).map((m) => `${m.line}: ${m.ruleId}: ${m.message}`);
+    const results = await eslint.lintFiles(['src/**/*.tsx']);
+    const problems = results.flatMap((result) =>
+      result.messages.map((m) => `${result.filePath.slice(root.length)}:${m.line}: ${m.ruleId}: ${m.message}`));
     expect(problems).toEqual([]);
   }, 30000);
 });

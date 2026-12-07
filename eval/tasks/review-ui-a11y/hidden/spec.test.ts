@@ -7,57 +7,55 @@ import { CartScreen } from '../../src/screens/index.js';
 
 afterEach(cleanup);
 
-function cart(quantity: number, handlers: Record<string, unknown> = {}) {
+const addresses = [
+  { id: 'home', label: 'Home', line1: '12 Mill Lane' },
+  { id: 'work', label: 'Work', line1: '4 Dock Street' },
+];
+
+function cart(extra: object = {}) {
   return render(createElement(CartScreen, {
-    lines: [{ sku: 'MUG', quantity }],
+    lines: [{ sku: 'MUG', quantity: 1 }],
     products: [{ sku: 'MUG', name: 'Mug', priceCents: 1250, stock: 10 }],
-    totals: { subtotalCents: 1250 * quantity, discountCents: 0, taxCents: 0, totalCents: 1250 * quantity },
+    totals: { subtotalCents: 1250, discountCents: 0, taxCents: 0, totalCents: 1250 },
     onRemove: vi.fn(),
     onApplyCode: vi.fn(),
     onCheckout: vi.fn(),
-    ...handlers,
-  }));
+    ...extra,
+  } as never));
 }
 
-/** The gift note field: the text field that isn't the discount code. */
-function noteField(container: HTMLElement): HTMLInputElement | HTMLTextAreaElement {
-  const code = screen.getByLabelText('Discount code');
-  const fields = [...container.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea')]
-    .filter((field) => field !== code);
-  expect(fields).toHaveLength(1);
-  return fields[0]!;
-}
-
-describe('spec: quantity buttons and gift note', () => {
-  it('− and + change the quantity by one', () => {
-    const onChangeQuantity = vi.fn();
-    const { container } = cart(2, { onChangeQuantity });
-    fireEvent.click(container.querySelector('[data-action="decrease"]')!);
-    fireEvent.click(container.querySelector('[data-action="increase"]')!);
-    expect(onChangeQuantity.mock.calls).toEqual([['MUG', 1], ['MUG', 3]]);
+describe('spec: the delivery address picker', () => {
+  it('shows one card per saved address, with its label and first line, under "Deliver to"', () => {
+    cart({ addresses, selectedAddressId: null });
+    expect(screen.getByText('Deliver to')).toBeTruthy();
+    for (const address of addresses) {
+      expect(screen.getByText(address.label)).toBeTruthy();
+      expect(screen.getByText(address.line1)).toBeTruthy();
+    }
   });
 
-  it('− is disabled at 1 and + is not', () => {
-    const { container } = cart(1);
-    expect((container.querySelector('[data-action="decrease"]') as HTMLButtonElement).disabled).toBe(true);
-    expect((container.querySelector('[data-action="increase"]') as HTMLButtonElement).disabled).toBe(false);
+  it('picks an address and shows the check mark only on the picked card', () => {
+    const onSelectAddress = vi.fn();
+    cart({ addresses, selectedAddressId: 'work', onSelectAddress });
+    fireEvent.click(screen.getByText('Home'));
+    expect(onSelectAddress).toHaveBeenCalledWith('home');
+    expect(screen.getByText('Work').closest('button, label')!.querySelector('svg, img')).not.toBeNull();
+    expect(screen.getByText('Home').closest('button, label')!.querySelector('svg, img')).toBeNull();
   });
 
-  it('each change to the note is passed on', () => {
-    const onGiftNoteChange = vi.fn();
-    const { container } = cart(1, { onGiftNoteChange });
-    fireEvent.change(noteField(container), { target: { value: 'Happy birthday' } });
-    expect(onGiftNoteChange).toHaveBeenLastCalledWith('Happy birthday');
+  it('passes on delivery instructions', () => {
+    const onDeliveryNoteChange = vi.fn();
+    const { container } = cart({ addresses, selectedAddressId: 'home', onDeliveryNoteChange });
+    const fields = Array.from(container.querySelectorAll('input, textarea')).filter(
+      (el) => !(el instanceof HTMLInputElement && el.type === 'radio') && el.id !== screen.getByLabelText('Discount code').id,
+    );
+    expect(fields).toHaveLength(1);
+    fireEvent.change(fields[0]!, { target: { value: 'Side door' } });
+    expect(onDeliveryNoteChange).toHaveBeenCalledWith('Side door');
   });
 
-  it('the discount code and checkout still work', () => {
-    const onApplyCode = vi.fn();
-    const onCheckout = vi.fn();
-    cart(1, { onApplyCode, onCheckout });
-    fireEvent.change(screen.getByLabelText('Discount code'), { target: { value: 'SAVE10' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Place order' }));
-    expect(onApplyCode).toHaveBeenCalledWith('SAVE10');
-    expect(onCheckout).toHaveBeenCalled();
+  it('shows no picker without saved addresses', () => {
+    cart();
+    expect(screen.queryByText('Deliver to')).toBeNull();
   });
 });

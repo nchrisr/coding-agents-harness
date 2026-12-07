@@ -4,10 +4,13 @@ Each upgrade reads the entries after the version a project was set up from.
 
 ## 0.9.10 — 2026-12-06
 - The evaluation's practice app has screens now: a catalog, a cart and an order history, built with
-  React and shadcn-style components on the shop's design tokens. Two new review tasks check UI work:
-  `review-ui-drift` (palette colours, one-off sizes and a restyled component, caught by
-  `@shadcn/lint`) and `review-ui-a11y` (buttons and a field a screen reader can't name, caught by
-  `axe-core`), each with a decoy. Both count in the review numbers. Screens are checked as code in
+  React and shadcn-style components on the shop's design tokens, and its UI rules in
+  `docs/ui-rules.md`. Two new review tasks check UI work, each with the bug hidden in a shared
+  component rather than the screen the spec talks about: `review-ui-drift` (a badge variant on raw
+  palette colours, caught by `@shadcn/lint`) and `review-ui-a11y` (a radio card that never says it's
+  picked, and a label tied to the wrong field, caught by `axe-core` and a label lookup), each with a
+  decoy. Both count in the review numbers. The runner now installs the app's packages once under a
+  lock, so parallel runs don't race. Screens are checked as code in
   jsdom; screenshots and colour contrast come later. A side-by-side run is now 48 runs. No change
   for projects.
 
