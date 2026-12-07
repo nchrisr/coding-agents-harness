@@ -116,8 +116,11 @@ that says nothing specific to this project should be cut or rewritten.
   installs, install scripts off except an approved list (proved by a full build and test run), and a
   weekly scan: on GitHub, Dependabot alerts and security updates (an owner step: free, but it's a
   setting); elsewhere, a scheduled pipeline. If OSV-Scanner isn't installed, say how to install it.
-- **`.claude/agents/`:** `reviewer`, `spec-critic`, `fixer`, `system-reviewer` from the templates.
+- **`.claude/agents/`:** `reviewer`, `spec-critic`, `fixer`, `system-reviewer`, `large-reader` from
+  the templates.
 - **`.claude/commands/`:** `spec`, `review-loop` from the templates.
+- **`.claude/hooks/large-read-gate.sh`** from the template, unchanged. It stops whole reads of files
+  over 350 lines (`LARGE_READ_LINES` changes it) and points the agent at a line range or `large-reader`.
 - **`.claude/hooks/check-on-stop.sh`** from the template, with the language packs' fast checks.
   Those checks must cover the files CI covers, no more. Typecheck, lint and format tools read the whole
   folder, git-ignored files included, so a private note or scratch copy inside the repo can fail a
@@ -126,7 +129,8 @@ that says nothing specific to this project should be cut or rewritten.
   in those folders is reported to the owner without stopping the turn.
 - **`.claude/settings.json`**, merged with any existing settings: an allowlist of read-only git
   commands and this project's check commands only; the Stop hook with a timeout longer than the checks
-  and a status message; a PostToolUse formatter hook on `Edit|Write|MultiEdit` that never fails the edit.
+  and a status message; a PostToolUse formatter hook on `Edit|Write|MultiEdit` that never fails the edit;
+  a PreToolUse hook on `Read` running `large-read-gate.sh`.
 - **Gemini CLI** (only if the owner uses it). The same pieces, in Gemini's places. Agents and commands
   keep their template text, so the two agents never drift apart:
   - **`.gemini/settings.json`**, merged with any existing settings:
@@ -177,6 +181,8 @@ that says nothing specific to this project should be cut or rewritten.
 Don't just say it's done. Check and report each, including what you couldn't check:
 1. Run the Stop hook with sample input on a passing change and on a deliberate failure; confirm the
    exit codes; remove the failure. Confirm `jq` is installed and the settings file is valid JSON.
+   Run `large-read-gate.sh` on a whole read of a file over the limit (exit 2), the same read with
+   `offset` (exit 0) and a small file (exit 0).
    For Gemini CLI, run it once more with `GEMINI_PROJECT_DIR` set instead of `CLAUDE_PROJECT_DIR`,
    and confirm `.gemini/settings.json` is valid JSON too.
 2. Run `scripts/systems-touched.sh` on a sample change touching one card's files, and on one that
