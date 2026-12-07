@@ -119,8 +119,9 @@ that says nothing specific to this project should be cut or rewritten.
 - **`.claude/agents/`:** `reviewer`, `spec-critic`, `fixer`, `system-reviewer`, `large-reader` from
   the templates.
 - **`.claude/commands/`:** `spec`, `review-loop` from the templates.
-- **`.claude/hooks/large-read-gate.sh`** from the template, unchanged. It stops whole reads of files
-  over 350 lines (`LARGE_READ_LINES` changes it) and points the agent at a line range or `large-reader`.
+- **`.claude/hooks/large-read-gate.sh`** from the template, unchanged. It stops reads of more than 350
+  lines at once from a larger file (`LARGE_READ_LINES` changes it) and points the agent at a line
+  range or `large-reader`.
 - **`.claude/hooks/check-on-stop.sh`** from the template, with the language packs' fast checks.
   Those checks must cover the files CI covers, no more. Typecheck, lint and format tools read the whole
   folder, git-ignored files included, so a private note or scratch copy inside the repo can fail a
@@ -182,7 +183,7 @@ Don't just say it's done. Check and report each, including what you couldn't che
 1. Run the Stop hook with sample input on a passing change and on a deliberate failure; confirm the
    exit codes; remove the failure. Confirm `jq` is installed and the settings file is valid JSON.
    Run `large-read-gate.sh` on a whole read of a file over the limit (exit 2), the same read with
-   `offset` (exit 0) and a small file (exit 0).
+   `offset` and `limit: 100` (exit 0), with `offset` alone (exit 2) and a small file (exit 0).
    For Gemini CLI, run it once more with `GEMINI_PROJECT_DIR` set instead of `CLAUDE_PROJECT_DIR`,
    and confirm `.gemini/settings.json` is valid JSON too.
 2. Run `scripts/systems-touched.sh` on a sample change touching one card's files, and on one that

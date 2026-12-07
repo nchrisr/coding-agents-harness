@@ -5,7 +5,8 @@ Each upgrade reads the entries after the version a project was set up from.
 ## 0.9.10 — 2026-12-06
 - New `templates/hooks/large-read-gate.sh`, a PreToolUse hook on `Read`: a whole read of a text file
   over 350 lines (`LARGE_READ_LINES`) is blocked, and the agent is told to read a line range or ask
-  `large-reader`. Reads with `offset` or `limit` always pass. A whole read stays in context and is paid
+  `large-reader`. A read with a `limit` of at most 350 lines always passes; an `offset` alone
+  doesn't, because Read then returns the rest of the file. A whole read stays in context and is paid
   for again on every turn. Pattern from Spotify's shunt plugin (Apache-2.0); no code copied.
 - New `templates/agents/large-reader.md`: runs on Haiku, reads the files in parts and answers one
   question as short bullets with exact names and lines. Its description keeps debugging, design and
