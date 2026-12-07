@@ -2,6 +2,23 @@
 
 Each upgrade reads the entries after the version a project was set up from.
 
+## 0.9.13 — 2026-12-07
+- The design standard and the UI catalog are wired in. For a project with screens, setup finds how
+  someone can see a screen, picks the UI kit from the catalog's defaults (unless the project has one),
+  copies `templates/design-standard.md` to `docs/design/standard.md`, and adds a Screens section to
+  `AGENTS.md`: the kit, how to see a screen, and that other kits come from the catalog only on the
+  owner's yes.
+- New `templates/agents/ui-reviewer.md`. When a change shows on screen, `/review-loop` has the main
+  agent take screenshots (each touched screen, the spec's states, 1280 and 390 pixels wide) and
+  starts the UI reviewer with them. It judges them against the standard by rule number, checks other
+  users of a changed shared component, and keeps taste with no rule behind it as notes, not findings.
+  With no way to see a screen, it reviews the code and says so. No shared screenshot script yet.
+- The eval's harness copy installs the UI reviewer and the standard, with a Screens section in its
+  `AGENTS.md`, so `run --compare-to origin/develop` measures them on the three UI tasks.
+- **For projects with screens:** on the next upgrade, add `docs/design/standard.md`, the Screens
+  section in `AGENTS.md`, `.claude/agents/ui-reviewer.md` (and its `.gemini/` copy where used), and
+  recopy `.claude/commands/review-loop.md`. Projects without screens: recopy `review-loop.md` only.
+
 ## 0.9.12 — 2026-12-07
 - README: a new tagline naming the whole pipeline, from spec to merged code, without AI slop UI and
   shipped with confidence, with the owner approving the steps that matter. No change for projects.

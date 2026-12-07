@@ -1,5 +1,5 @@
 ---
-description: Review a finished tier 2 or 3 change with a general reviewer, one system reviewer per touched card, and a separate fixer; then brief the owner by the dial
+description: Review a finished tier 2 or 3 change with a general reviewer, one system reviewer per touched card, a UI reviewer when it shows on screen, and a separate fixer; then brief the owner by the dial
 argument-hint: <spec path, if not obvious from the branch>
 ---
 
@@ -35,13 +35,21 @@ Don't explain what you built or why, don't filter the findings, and don't add yo
      and that findings come back in its numbered format;
    - one `system-reviewer` subagent per touched card set to `teach-me` or `keep-me-posted`, with only:
      the branch and base, the set-aside paths, the spec path, the card path, its setting, why it woke,
-     and the blast-radius output.
+     and the blast-radius output;
+   - if the change shows on screen (a screen, a shared component, styles or theme) and the project
+     has `docs/design/standard.md`: first take screenshots yourself, the way `AGENTS.md` says to see
+     a screen, of each screen the change touches, in the states the spec names, at desktop and phone
+     width (1280 and 390 pixels), saved outside the repo. Then start the `ui-reviewer` subagent with
+     only: the branch and base, the set-aside paths, the spec path and the screenshot paths, each
+     named by screen, state and width. If `AGENTS.md` gives no way to see a screen, tell it there are
+     no screenshots.
 
    If `harness-files` is touched, also run `scripts/hooks-diff.sh --exclude <path> … <base>` yourself and keep its output
    unchanged for step 6; pass it to that card's system reviewer too. If `dependencies` is touched, do
    the same with `scripts/deps-check.sh`, with the same excludes.
 
-   Merge every numbered finding into one list, renumbered, each keeping its wording and `[card]` tag.
+   Merge every numbered finding into one list, renumbered, each keeping its wording and `[card]` tag
+   (`[ui]` for the UI reviewer's). The UI reviewer's notes are not findings: keep them for step 6.
    Add, as findings too, any problem a system reviewer noted outside its own card, tagged
    `[noticed by <card>]`, word for word. Where several findings describe the same problem in the same
    place, keep one, with every reviewer's tag, and note how many reviewers raised it; count it once.
@@ -66,6 +74,7 @@ Don't explain what you built or why, don't filter the findings, and don't add yo
    - the counts: findings, fixed, rejected, flagged; then each flagged item as a question, one at a
      time, with what happens either way.
    - **Keep me posted** cards: their paragraphs go in the PR summary, not in chat.
+   - the UI reviewer's notes, if any, in one short list, and the screenshots' folder.
 
    An answer that needs a code change is made here, by you, as an ordinary edit, and noted.
    Report any security hole the change doesn't fix in chat only.

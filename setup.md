@@ -39,6 +39,9 @@ Find out:
   privacy, payments, performance, state and timing, and anything this project has that those miss.
   For each: which files, and what has already gone wrong (git history, fix commits, docs)
 - Rules the code or history already implies, especially from past bugs
+- **Screens:** whether it has any (web pages, app screens), their UI kit, where shared components
+  live, and how someone can see a screen with sample data: a dev server and its URLs, Storybook, an
+  emulator, a screenshot test. If there's no way, say so
 
 - **Git repositories anywhere in it:** run `find . -name .git -not -path '*/node_modules/*'`. A
   framework's project generator often starts one in a subfolder. If there's one below the top folder,
@@ -75,6 +78,8 @@ object to. A long question sheet wears the owner out; most technical choices are
 - the language packs and which lint rules go on now or later
 - the platform pack and its committed file
 - the agents to write files for (Phase 3), from the ones the owner uses
+- for a project with screens: how agents will see them, and the UI kit, from the defaults in
+  `<harness>/packs/ui/catalog.md` unless the project already has one
 - demos, private notes, parallel work, and where the review record goes
 
 If the project isn't in git yet, say so first, and offer to start a repository before anything else:
@@ -117,7 +122,16 @@ that says nothing specific to this project should be cut or rewritten.
   weekly scan: on GitHub, Dependabot alerts and security updates (an owner step: free, but it's a
   setting); elsewhere, a scheduled pipeline. If OSV-Scanner isn't installed, say how to install it.
 - **`.claude/agents/`:** `reviewer`, `spec-critic`, `fixer`, `system-reviewer`, `large-reader` from
-  the templates.
+  the templates, and `ui-reviewer` for a project with screens.
+- **Screens** (only if the project has any):
+  - **`docs/design/standard.md`** from `<harness>/templates/design-standard.md`. Cross out, with a
+    reason, any rule that doesn't fit; keep "Learned in this project" empty until the owner's picks
+    fill it.
+  - **In `AGENTS.md`, a Screens section:** the UI kit and where shared components live; how to see a
+    screen (the exact command and URL, or "no way yet"); that new screens and mockups follow
+    `docs/design/standard.md`; and that kits not already in the project come from
+    `<harness>/packs/ui/catalog.md`, defaults first, anything else only on the owner's yes, through
+    the `dependencies` card.
 - **`.claude/commands/`:** `spec`, `review-loop` from the templates.
 - **`.claude/hooks/large-read-gate.sh`** from the template, unchanged. It stops reads of more than 350
   lines at once from a larger file (`LARGE_READ_LINES` changes it) and points the agent at a line
@@ -145,7 +159,7 @@ that says nothing specific to this project should be cut or rewritten.
       with the message, and `stop_hook_active` stops a loop. One copy of the script serves both
       agents: in `.claude/hooks/` if Claude Code is used too, otherwise in `.gemini/hooks/`.
     - `hooks.AfterTool` on `write_file|replace`: the formatter, never failing the edit.
-  - **`.gemini/agents/`:** the four agents from the templates, the same text with Gemini's frontmatter:
+  - **`.gemini/agents/`:** the agents from the templates, the same text with Gemini's frontmatter:
     `name`, `description`, and `tools` as a list of Gemini's tool names. Reviewers get
     `[read_file, grep_search, glob, list_directory, run_shell_command]`; the fixer adds
     `write_file` and `replace`.
@@ -186,6 +200,8 @@ Don't just say it's done. Check and report each, including what you couldn't che
    `offset` and `limit: 100` (exit 0), with `offset` alone (exit 2) and a small file (exit 0).
    For Gemini CLI, run it once more with `GEMINI_PROJECT_DIR` set instead of `CLAUDE_PROJECT_DIR`,
    and confirm `.gemini/settings.json` is valid JSON too.
+   For a project with screens, take one screenshot the way `AGENTS.md` says and look at it: it shows
+   the screen with its data, not an error page or a blank one.
 2. Run `scripts/systems-touched.sh` on a sample change touching one card's files, and on one that
    trips another card's tripwire. Confirm both cards are listed with the right setting. Then test
    **every** `watch` pattern with two added lines: one that creates the risky thing (must trip) and one
