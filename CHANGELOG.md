@@ -2,6 +2,12 @@
 
 Each upgrade reads the entries after the version a project was set up from.
 
+## 0.9.9 — 2026-12-06
+- New `packs/ui/catalog.md`: the outside kits, tools and agent skills reviewed for UI work, grouped by
+  purpose (web components, checks, taste and mockups, motion, mobile, video and branding, effects and
+  3D). Each entry has a link, what it's for, its tier (default, opt-in with conditions, or paid) and a
+  verdict. Names and links only, no third-party code. Not yet wired into setup.
+
 ## 0.9.8 — 2026-12-06
 - New `templates/design-standard.md`, a draft standard for screens and mockups, not yet wired into
   setup or the review loop. It opens with three rules on taste (one signature move, not one of the
