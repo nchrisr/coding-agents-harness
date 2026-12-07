@@ -1,6 +1,8 @@
 # Coding agents harness
 
-**Make coding agents safer, cheaper and easier to review, in any project.**
+**Take features from spec to merged code, without AI slop UI, and ship with confidence.**
+
+You approve the steps that matter; it handles the rest.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 ![Claude Code](https://img.shields.io/badge/Claude_Code-supported-blueviolet.svg)
