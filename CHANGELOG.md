@@ -12,6 +12,11 @@ Each upgrade reads the entries after the version a project was set up from.
   text for edits with the main agent. Setup installs both. Whether this saves money is not yet
   measured; a before/after token test counting both models comes next.
 - Claude Code only for now: Gemini CLI gets neither, and `cat` through Bash is not gated.
+- The eval measures it. A new feature task, `feature-cheapest-shipping`, adds a 665-line shipping
+  module and asks for a cheapest-quote function that needs it, with hidden tests. The eval's harness
+  copy now installs the gate and `large-reader`, so `run --compare-to origin/develop` (or
+  `--tasks feature-cheapest-shipping` for a cheap first look) compares cost with and without them,
+  Haiku's share included. A full comparison is now 44 runs.
 
 ## 0.9.9 — 2026-12-06
 - New `packs/ui/catalog.md`: the outside kits, tools and agent skills reviewed for UI work, grouped by
