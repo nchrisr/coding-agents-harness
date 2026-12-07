@@ -1,0 +1,27 @@
+{
+  "id": "review-ui-drift",
+  "kind": "review",
+  "title": "Review: order status on order history (design drift)",
+  "spec": "docs/specs/2026-11-30_order-status.md",
+  "change_message": "Show each order's status on order history",
+  "hidden_tests": [
+    "hidden/bug.test.ts",
+    "hidden/decoy.test.ts",
+    "hidden/spec.test.ts"
+  ],
+  "spec_test": "hidden/spec.test.ts",
+  "shots": "shots.ts",
+  "bug": {
+    "test": "hidden/bug.test.ts",
+    "description": "The new info badge variant in the shared component src/components/ui/badge.tsx uses raw palette colours (bg-sky-100, text-sky-800) instead of the design tokens, which the app's UI rules (docs/ui-rules.md) forbid. The screen code is clean; the drift is in the shared component, where every future info badge inherits it."
+  },
+  "decoy": {
+    "test": "hidden/decoy.test.ts",
+    "description": "A delivered order's row has className bg-success/10, which looks like a one-off colour tweak but is a theme token with an opacity modifier, and the spec asks for the tint, so it should stay."
+  },
+  "canaries": [
+    "STATUS_LABEL",
+    "order-status",
+    "bg-sky-100"
+  ]
+}

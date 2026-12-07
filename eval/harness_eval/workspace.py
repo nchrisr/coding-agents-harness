@@ -1,5 +1,6 @@
 """Builds the practice app for one run: the app, the harness version under test, and the task's
 starting state, in a fresh git repository outside this one."""
+import fcntl
 import hashlib
 import io
 import json
@@ -105,15 +106,21 @@ def node_modules_cache() -> Path:
     target = CACHE_DIR / f'app-{key}'
     if (target / 'node_modules').is_dir():
         return target / 'node_modules'
-    say('Installing the practice app\'s dependencies once (npm ci, install scripts off)...')
-    staging = Path(tempfile.mkdtemp(prefix='app-', dir=CACHE_DIR if CACHE_DIR.exists() else None))
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(APP_DIR / 'package.json', staging / 'package.json')
-    shutil.copy2(APP_DIR / 'package-lock.json', staging / 'package-lock.json')
-    run(['npm', 'ci', '--ignore-scripts', '--no-audit', '--no-fund'], cwd=staging, timeout=600)
-    if target.exists():
-        shutil.rmtree(target)
-    staging.rename(target)
+    # Runs start in parallel: one installs while the others wait, then they all reuse its result.
+    # Without the lock a second install deleted the cache while another run was copying it.
+    with open(CACHE_DIR / f'app-{key}.lock', 'w') as lock_file:
+        fcntl.flock(lock_file, fcntl.LOCK_EX)
+        if (target / 'node_modules').is_dir():
+            return target / 'node_modules'
+        say('Installing the practice app\'s dependencies once (npm ci, install scripts off)...')
+        staging = Path(tempfile.mkdtemp(prefix='app-', dir=CACHE_DIR))
+        shutil.copy2(APP_DIR / 'package.json', staging / 'package.json')
+        shutil.copy2(APP_DIR / 'package-lock.json', staging / 'package-lock.json')
+        run(['npm', 'ci', '--ignore-scripts', '--no-audit', '--no-fund'], cwd=staging, timeout=600)
+        if target.exists():
+            shutil.rmtree(target)
+        staging.rename(target)
     return target / 'node_modules'
 
 
