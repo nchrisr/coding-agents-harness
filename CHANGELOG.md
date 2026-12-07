@@ -2,7 +2,7 @@
 
 Each upgrade reads the entries after the version a project was set up from.
 
-## 0.9.10 — 2026-12-06
+## 0.9.11 — 2026-12-07
 - The evaluation's practice app has screens now: a catalog, a cart and an order history, built with
   React and shadcn-style components on the shop's design tokens, and its UI rules in
   `docs/ui-rules.md`. Two new review tasks check UI work, each with the bug hidden in a shared
@@ -16,8 +16,25 @@ Each upgrade reads the entries after the version a project was set up from.
   the screen, as three new rows in the comparison. A new task, `build-ui-product-page`, builds a
   screen from a description; in a side-by-side run a blind judge compares the two arms' screenshots.
   The practice app gains `tailwindcss`, `@tailwindcss/node`, `@tailwindcss/oxide` and
-  `playwright-core`, pinned, none with install scripts. A side-by-side run is now 52 runs. No change
+  `playwright-core`, pinned, none with install scripts. A side-by-side run is now 56 runs. No change
   for projects.
+
+## 0.9.10 — 2026-12-06
+- New `templates/hooks/large-read-gate.sh`, a PreToolUse hook on `Read`: a whole read of a text file
+  over 350 lines (`LARGE_READ_LINES`) is blocked, and the agent is told to read a line range or ask
+  `large-reader`. A read with a `limit` of at most 350 lines always passes; an `offset` alone
+  doesn't, because Read then returns the rest of the file. A whole read stays in context and is paid
+  for again on every turn. Pattern from Spotify's shunt plugin (Apache-2.0); no code copied.
+- New `templates/agents/large-reader.md`: runs on Haiku, reads the files in parts and answers one
+  question as short bullets with exact names and lines. Its description keeps debugging, design and
+  text for edits with the main agent. Setup installs both. Whether this saves money is not yet
+  measured; a before/after token test counting both models comes next.
+- Claude Code only for now: Gemini CLI gets neither, and `cat` through Bash is not gated.
+- The eval measures it. A new feature task, `feature-cheapest-shipping`, adds a 665-line shipping
+  module and asks for a cheapest-quote function that needs it, with hidden tests. The eval's harness
+  copy now installs the gate and `large-reader`, so `run --compare-to origin/develop` (or
+  `--tasks feature-cheapest-shipping` for a cheap first look) compares cost with and without them,
+  Haiku's share included. A full comparison is now 44 runs.
 
 ## 0.9.9 — 2026-12-06
 - New `packs/ui/catalog.md`: the outside kits, tools and agent skills reviewed for UI work, grouped by
