@@ -2,6 +2,10 @@
 
 Each upgrade reads the entries after the version a project was set up from.
 
+## 0.9.12 — 2026-12-07
+- README: a new tagline naming the whole pipeline, from spec to merged code, without AI slop UI and
+  shipped with confidence, with the owner approving the steps that matter. No change for projects.
+
 ## 0.9.11 — 2026-12-07
 - The evaluation's practice app has screens now: a catalog, a cart and an order history, built with
   React and shadcn-style components on the shop's design tokens, and its UI rules in
