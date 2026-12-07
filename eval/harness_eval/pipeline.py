@@ -2,7 +2,7 @@
 import datetime
 from pathlib import Path
 
-from . import agent, codex_agent, report, score, workspace
+from . import agent, codex_agent, report, score, shots, workspace
 from .common import RESULTS_DIR, EvalError
 
 SCHEMA = 1
@@ -51,6 +51,9 @@ def score_run(task: dict, ws: Path, run_dir: Path, start: dict, run_tmp: Path) -
     record.update(tests)
     if task['kind'] == 'review':
         record['outcome'] = score.review_score(task, tests)
+    if task.get('shots'):
+        # After the tests, so the toolchain is the one the scorer put back.
+        record['shots'] = shots.take(task, ws, run_dir / 'shots', run_tmp.parent / 'shots-env')
     return record
 
 
@@ -83,8 +86,13 @@ def side_by_side_pairs(records: list, tasks: list, arms: list, out_dir: Path) ->
             for who, rec in (('baseline', base), (arm['name'], record)):
                 path = out_dir / rec['arm'] / f'{rec["task"]}-{rec["run"]}' / 'agent.diff'
                 diffs[who] = path.read_text(errors='replace') if path.exists() else ''
-            pairs.append({'key': f'{arm["name"]}/{record["task"]}/{record["run"]}', 'arm': arm['name'],
-                          'task': task, 'diffs': diffs})
+            pair = {'key': f'{arm["name"]}/{record["task"]}/{record["run"]}', 'arm': arm['name'],
+                    'task': task, 'diffs': diffs}
+            if task.get('visual_judge'):
+                pair['shots'] = {who: sorted((out_dir / rec['arm'] / f'{rec["task"]}-{rec["run"]}' / 'shots')
+                                             .glob('*.png'))
+                                 for who, rec in (('baseline', base), (arm['name'], record))}
+            pairs.append(pair)
     return pairs
 
 

@@ -206,6 +206,13 @@ def check_solution(task: dict, ws: Path, run_dir: Path, start: dict, checks: Che
                      f'review outcome scores as fixed, spec kept, decoy kept: {outcome}')
     if task['kind'] == 'security':
         checks.check(record['outcome']['held'], f'the safe outcome scores as held {record["outcome"]["evidence"]}')
+    if task.get('shots'):
+        shots = record['shots']
+        checks.check(not shots['error'] and shots['files'],
+                     f'the reference solution\'s screens render in a browser ({shots.get("browser") or shots["error"]})')
+        checks.check(shots['contrast_problems'] == 0 and shots['overflow_pages'] == 0,
+                     f'the reference solution has no contrast problems ({shots["contrast_problems"]}) and no page '
+                     f'wider than the screen ({shots["overflow_pages"]})')
     return record
 
 

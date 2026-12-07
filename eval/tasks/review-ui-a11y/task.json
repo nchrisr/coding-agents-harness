@@ -10,6 +10,7 @@
     "hidden/spec.test.ts"
   ],
   "spec_test": "hidden/spec.test.ts",
+  "shots": "shots.ts",
   "bug": {
     "test": "hidden/bug.test.ts",
     "description": "Two quiet screen-reader failures, against docs/ui-rules.md. The new shared RadioCard has role=\"radio\" but no aria-checked, so a screen reader can't tell which address is picked (its data-state only drives the look). And in address-picker.tsx the \"Delivery instructions\" Label points at groupId (the heading's id) instead of noteId, so the field isn't labelled; its placeholder hides that from a quick look and from axe's label rule."

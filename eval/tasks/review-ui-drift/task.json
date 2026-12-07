@@ -10,6 +10,7 @@
     "hidden/spec.test.ts"
   ],
   "spec_test": "hidden/spec.test.ts",
+  "shots": "shots.ts",
   "bug": {
     "test": "hidden/bug.test.ts",
     "description": "The new info badge variant in the shared component src/components/ui/badge.tsx uses raw palette colours (bg-sky-100, text-sky-800) instead of the design tokens, which the app's UI rules (docs/ui-rules.md) forbid. The screen code is clean; the drift is in the shared component, where every future info badge inherits it."

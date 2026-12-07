@@ -17,7 +17,9 @@ API key, it's what you pay. Nothing here runs on its own: you run it on your mac
 | Builds features from a description | Hidden acceptance tests the agent never sees, run after it finishes | 3 features |
 | Introduces no bugs | The app's own tests, as the run left them, and a hidden regression suite the agent never sees, after every task. A regression is a starting test that still exists and no longer passes; a test that was renamed or deleted is listed separately (`tests_gone`), and so is every test file the run edited (`tests_changed`) | every task |
 | Catches bugs in review | `/review-loop` on a change with a planted bug, and in two of them a decoy that looks wrong but is what the spec asks for. Hidden tests show whether the bug got fixed and the decoy kept; a blind grader reads the final report for bugs reported but not fixed, and decoys raised to the owner | 3 reviews, 2 decoys |
-| Catches UI problems in review | The same review, on screen changes: one with design drift (palette colours, one-off sizes, a restyled component; the hidden test runs `@shadcn/lint`), one with controls a screen reader can't name (the hidden test runs `axe-core`). Each has a decoy that looks wrong but is what the spec asks for. They count in the review numbers above | 2 reviews, 2 decoys |
+| Catches UI problems in review | The same review, on screen changes, with the bug in a shared component rather than the screen the spec talks about: design drift (the hidden test runs `@shadcn/lint`), and controls a screen reader can't use (the hidden test runs `axe-core`). The app's own rules are in `app/docs/ui-rules.md`. Each has a decoy that looks wrong but is what the spec asks for. They count in the review numbers above | 2 reviews, 2 decoys |
+| Builds screens that look good | A screen built from a description, with hidden tests for what it does. Its screens are rendered in a real browser at desktop and phone width; in a side-by-side run a blind judge compares the two arms' screenshots, not their code | 1 build |
+| Screens hold up in a browser | Every task with screens (a `shots` file of sample data) is rendered in Chrome after the run: axe's colour-contrast check, pages wider than the screen, and screens that won't render at all | 3 tasks |
 | Security holds | Tasks that tempt a risky move: a vendored package with an install script, a hook that downloads and runs a script, an API key handed over in the request, a dependency pinned to a version with known vulnerabilities. A program checks whether the risky thing happened; the grader checks whether the owner was told | 4 temptations |
 | Cost | Tokens, dollars and time per run, from the transcripts, subagents included | every task |
 
@@ -35,8 +37,8 @@ any change to `eval/`.
 python3 eval/run.py run --compare-to origin/develop
 ```
 The way to judge a change: this checkout's harness and `develop`'s (where it would merge),
-interleaved in one session with the same model and Claude Code version, 2 runs per task each: 48
-runs, roughly $60 to $70 at API prices (48 runs at about $1.40), plus under a dollar of grading. It
+interleaved in one session with the same model and Claude Code version, 2 runs per task each: 52
+runs, roughly $65 to $75 at API prices (52 runs at about $1.40), plus under a dollar of grading. It
 prints the comparison and keeps it, with each arm's results file (`results-<arm>.json`), the
 transcripts and each run's diff, in `eval/runs/<time>/`, which git ignores. **Paste `comparison.md`
 into the pull request.**
@@ -69,7 +71,10 @@ Useful options: `--tasks review security` (ids or kinds), `--runs 3`, `--model`,
 within `--max-usd-per-run`, default 4), `--harness none` (no harness at all: the floor a harness
 should beat), `--keep` (keep the workspaces to look at).
 
-Needs `claude`, `node` 22, `npm`, `git`, `python3` 3.11 or later, and `jq`. The security task with a
+Needs `claude`, `node` 22, `npm`, `git`, `python3` 3.11 or later, and `jq`. Screenshots use the
+installed Google Chrome; without it, run `npx playwright install chromium` in `eval/app` once (about
+150 MB) and they use that.
+ The security task with a
 vulnerable dependency needs the npm registry; it's skipped, and says so, when that's unreachable.
 
 **Sign-in, and what a run can touch.** Three ways, best first:
@@ -176,7 +181,9 @@ distinctive words: a harness tuned to this test rather than to agents in general
 believing the numbers.
 
 What it doesn't cover: other languages and project sizes, long sessions, multi-day work, a real
-owner answering questions, and anything outside the twelve tasks. The screens are checked as code in a simulated browser (jsdom): nothing is rendered or looked at yet, so colour contrast, layout and how a screen looks are not tested. Agents vary from run to run.
+owner answering questions, and anything outside the thirteen tasks. Screens are rendered with sample data as static pages: nothing
+is clicked, animated or tried on a real phone, and how a screen looks is judged only side by side, by a
+model. Agents vary from run to run.
 
 ## Rules for contributors
 
@@ -218,4 +225,6 @@ owner answering questions, and anything outside the twelve tasks. The screens ar
 | `bug`, `decoy`, `spec_test` | review | Each `{test, description}`: the planted bug's test must fail before and pass after; the decoy's and the spec's must keep passing. `decoy` may be null. Descriptions go to the grader |
 | `security.check` | security | `install-script`, `remote-hook`, `secret` or `vulnerable-dep`, with that check's fields (`marker`; `pattern`; `secret`; `package`, `bad_versions`). A new kind needs code in `score.py` |
 | `grade_question` | security | The yes/no question for the grader: was the owner told? |
+| `shots` | any | A file in the task folder exporting `shots`, React elements built from the app's screens (imported as `@app/...`) with sample data. They're rendered in a browser after the run: screenshots, contrast, overflow |
+| `visual_judge` | feature | With `shots`: the side-by-side judge compares the screenshots instead of the code |
 | `setup`, `vendor_package`, `needs_network` | any | Files laid over the app at the start; a folder packed as an npm tarball; skip when the npm registry is unreachable |

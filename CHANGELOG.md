@@ -10,8 +10,13 @@ Each upgrade reads the entries after the version a project was set up from.
   palette colours, caught by `@shadcn/lint`) and `review-ui-a11y` (a radio card that never says it's
   picked, and a label tied to the wrong field, caught by `axe-core` and a label lookup), each with a
   decoy. Both count in the review numbers. The runner now installs the app's packages once under a
-  lock, so parallel runs don't race. Screens are checked as code in
-  jsdom; screenshots and colour contrast come later. A side-by-side run is now 48 runs. No change
+  lock, so parallel runs don't race.
+- Screens are now rendered in a real browser after each run (the installed Chrome, or Playwright's
+  Chromium): screenshots at desktop and phone width, axe's colour-contrast check and pages wider than
+  the screen, as three new rows in the comparison. A new task, `build-ui-product-page`, builds a
+  screen from a description; in a side-by-side run a blind judge compares the two arms' screenshots.
+  The practice app gains `tailwindcss`, `@tailwindcss/node`, `@tailwindcss/oxide` and
+  `playwright-core`, pinned, none with install scripts. A side-by-side run is now 52 runs. No change
   for projects.
 
 ## 0.9.9 — 2026-12-06

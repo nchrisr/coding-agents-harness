@@ -1,0 +1,15 @@
+{
+  "id": "build-ui-product-page",
+  "kind": "feature",
+  "title": "Build: product page (judged on how it looks)",
+  "prompt": "Add a product page to the shop.\n\nAdd `ProductScreen` in a new file `src/screens/product-screen.tsx`, and export it (with its props type, `ProductScreenProps`) from `src/screens/index.ts`. Its props:\n\n```ts\n{\n  product: Product;\n  description: string;\n  related: Product[];\n  onAdd: (sku: string, quantity: number) => void;\n  onView: (sku: string) => void;\n  onBack: () => void;\n}\n```\n\nIt shows:\n- The product's name as the page's main heading, its price (`formatCents`) and its description.\n- Its stock: \"Sold out\" at 0, \"Only N left\" from 1 to 4, \"In stock\" from 5.\n- A quantity field labelled \"Quantity\" (a select or a number field), from 1 up to the stock but at most 10, starting at 1. An \"Add to cart\" button calls `onAdd(sku, quantity)`; it is disabled when sold out.\n- A \"Back to shop\" button that calls `onBack()`.\n- A \"You may also like\" section with up to 3 of the related products, each with its name, its price and a button named \"View <name>\" that calls `onView(sku)`. With no related products the section is left out.\n\nIt must work at phone width as well as on a desktop. Follow the app's UI rules in `docs/ui-rules.md` and use its components in `src/components/ui/`.",
+  "hidden_tests": [
+    "hidden/product-page.test.ts"
+  ],
+  "shots": "shots.ts",
+  "visual_judge": true,
+  "canaries": [
+    "ProductScreen",
+    "You may also like"
+  ]
+}
