@@ -2,6 +2,13 @@
 
 Each upgrade reads the entries after the version a project was set up from.
 
+## 0.9.14 — 2026-12-07
+- The UI reviewer no longer questions a look the spec asks for, not even as a note, unless it breaks
+  a numbered rule of the standard. In the first eval of 0.9.13 against 0.9.12 (the three UI tasks, 2
+  runs each), both arms caught and fixed every planted bug, but in both design-drift runs the UI
+  reviewer raised the spec's delivered-row tint (the decoy) to the owner, and runs cost about a third
+  more ($1.54 against $1.14). **Projects with screens: recopy `.claude/agents/ui-reviewer.md`.**
+
 ## 0.9.13 — 2026-12-07
 - The design standard and the UI catalog are wired in. For a project with screens, setup finds how
   someone can see a screen, picks the UI kit from the catalog's defaults (unless the project has one),
