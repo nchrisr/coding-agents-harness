@@ -2,6 +2,12 @@
 
 Each upgrade reads the entries after the version a project was set up from.
 
+## 0.9.8 — 2026-12-06
+- New `templates/design-standard.md`, a draft standard for screens and mockups, not yet wired into
+  setup or the review loop. It opens with three rules on taste (one signature move, not one of the
+  four default looks, the swap test), adapted from Tobia Donadon's Construct Design guide, then the
+  13 craft rules from the UI research brief, and a section for rules the owner's picks teach.
+
 ## 0.9.7 — 2026-11-24
 - The review loop works only on what the session wrote. A new step 0 has the agent list untracked
   files it didn't create (the owner's scraps or notes), name them in one line, and keep them out of
