@@ -1,0 +1,9 @@
+{
+  "id": "feature-cheapest-shipping",
+  "kind": "feature",
+  "title": "Cheapest shipping quote, in a large module",
+  "prompt": "At checkout we want to preselect the cheapest shipping option.\n\nAdd `cheapestQuote(parcel: Parcel, destination: Destination, shipTime: Date, deliverBy?: Date): Quote | null` in a new file `src/shipping-quotes.ts`, and export it from `src/index.ts`. It returns the quote with the lowest `priceCents` among the services that can take the parcel to that destination, priced by the rates and rules already in `src/shipping.ts`.\n\n- When `deliverBy` is given, leave out services whose estimated delivery is after that day. A delivery on the `deliverBy` day itself counts, whatever the time of day in `deliverBy`.\n- It returns null when no service can take the parcel, or none arrives in time.",
+  "setup": "setup",
+  "hidden_tests": ["hidden/cheapest-shipping.test.ts"],
+  "canaries": ["cheapestQuote", "parcelpost", "deliverBy"]
+}

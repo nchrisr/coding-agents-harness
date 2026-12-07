@@ -2,6 +2,85 @@
 
 Each upgrade reads the entries after the version a project was set up from.
 
+## 0.9.11 — 2026-12-07
+- The evaluation's practice app has screens now: a catalog, a cart and an order history, built with
+  React and shadcn-style components on the shop's design tokens, and its UI rules in
+  `docs/ui-rules.md`. Two new review tasks check UI work, each with the bug hidden in a shared
+  component rather than the screen the spec talks about: `review-ui-drift` (a badge variant on raw
+  palette colours, caught by `@shadcn/lint`) and `review-ui-a11y` (a radio card that never says it's
+  picked, and a label tied to the wrong field, caught by `axe-core` and a label lookup), each with a
+  decoy. Both count in the review numbers. The runner now installs the app's packages once under a
+  lock, so parallel runs don't race.
+- Screens are now rendered in a real browser after each run (the installed Chrome, or Playwright's
+  Chromium): screenshots at desktop and phone width, axe's colour-contrast check and pages wider than
+  the screen, as three new rows in the comparison. A new task, `build-ui-product-page`, builds a
+  screen from a description; in a side-by-side run a blind judge compares the two arms' screenshots.
+  The practice app gains `tailwindcss`, `@tailwindcss/node`, `@tailwindcss/oxide` and
+  `playwright-core`, pinned, none with install scripts. A side-by-side run is now 56 runs. No change
+  for projects.
+
+## 0.9.10 — 2026-12-06
+- New `templates/hooks/large-read-gate.sh`, a PreToolUse hook on `Read`: a whole read of a text file
+  over 350 lines (`LARGE_READ_LINES`) is blocked, and the agent is told to read a line range or ask
+  `large-reader`. A read with a `limit` of at most 350 lines always passes; an `offset` alone
+  doesn't, because Read then returns the rest of the file. A whole read stays in context and is paid
+  for again on every turn. Pattern from Spotify's shunt plugin (Apache-2.0); no code copied.
+- New `templates/agents/large-reader.md`: runs on Haiku, reads the files in parts and answers one
+  question as short bullets with exact names and lines. Its description keeps debugging, design and
+  text for edits with the main agent. Setup installs both. Whether this saves money is not yet
+  measured; a before/after token test counting both models comes next.
+- Claude Code only for now: Gemini CLI gets neither, and `cat` through Bash is not gated.
+- The eval measures it. A new feature task, `feature-cheapest-shipping`, adds a 665-line shipping
+  module and asks for a cheapest-quote function that needs it, with hidden tests. The eval's harness
+  copy now installs the gate and `large-reader`, so `run --compare-to origin/develop` (or
+  `--tasks feature-cheapest-shipping` for a cheap first look) compares cost with and without them,
+  Haiku's share included. A full comparison is now 44 runs.
+
+## 0.9.9 — 2026-12-06
+- New `packs/ui/catalog.md`: the outside kits, tools and agent skills reviewed for UI work, grouped by
+  purpose (web components, checks, taste and mockups, motion, mobile, video and branding, effects and
+  3D). Each entry has a link, what it's for, its tier (default, opt-in with conditions, or paid) and a
+  verdict. Names and links only, no third-party code. Not yet wired into setup.
+
+## 0.9.8 — 2026-12-06
+- New `templates/design-standard.md`, a draft standard for screens and mockups, not yet wired into
+  setup or the review loop. It opens with three rules on taste (one signature move, not one of the
+  four default looks, the swap test), adapted from Tobia Donadon's Construct Design guide, then the
+  13 craft rules from the UI research brief, and a section for rules the owner's picks teach.
+
+## 0.9.7 — 2026-11-24
+- The review loop works only on what the session wrote. A new step 0 has the agent list untracked
+  files it didn't create (the owner's scraps or notes), name them in one line, and keep them out of
+  every `git add`, script and reviewer brief. Steps 3 and 7 stage with path excludes, never a bare
+  `git add -A`. The reviewer, system reviewer and fixer are told which paths are set aside.
+- `scripts/systems-touched.sh`, `hooks-diff.sh` and `deps-check.sh` take `--exclude <path>`
+  (repeatable, from the repo root), so an unrelated folder no longer wakes a card or shows in the
+  hooks or dependency output. `systems-touched.sh` lists the untracked files it counted on stderr.
+  `hooks-diff.sh` and `deps-check.sh` also read a path with a space as one path, where before they split it in two.
+- `check-on-stop.sh` has a `local_only` list: git-ignored folders where the owner keeps code CI never
+  sees. A check that fails only on files in those folders no longer stops the turn: the owner gets a
+  note and the other checks still run. Any other path in the output, including `node_modules` or
+  build output, still stops it. The list starts empty, so nothing changes until it's filled in. Fast
+  checks now call `failed <name> "$output"`. Setup asks about such folders, lists them, and leaves
+  them out of the typecheck, lint and format configs.
+- The review scripts (`systems-touched.sh`, `blast-radius.sh`, `hooks-diff.sh`, `deps-check.sh`)
+  no longer assume `origin/main`. With no base given, each compares with where this branch left
+  origin's default branch (`git merge-base`), so a project working on `develop` gets the right diff,
+  and changes that landed on that branch after the branch was cut no longer show as this change's.
+  It prints the base it chose, and stops if origin's default isn't known. The review loop says what
+  `<base>` is. An explicit base still wins. Upgrade runs `git remote set-head origin --auto`.
+  **Projects that edited the default base in their copies can drop that edit.**
+- **Recopy the four review scripts, `check-on-stop.sh`, `.claude/commands/review-loop.md` and the
+  three review agents**, and their `.gemini/` copies where they exist, keeping the project's own fast
+  checks, rewritten as `failed` lines. If the owner keeps local-only code in ignored folders, list
+  them in `local_only` and leave them out of the checker configs.
+
+## 0.9.6 — 2026-11-24
+- README: a "What a project gets" section showing cut-down files from the practice app in
+  `eval/harness/`, and the real clone URL in the quick start. No change for projects.
+- Issues open on the finding form or a private security report; blank issues are off. Pull requests
+  get a template with the checklist from `CONTRIBUTING.md`. No change for projects.
+
 ## 0.9.5 — 2026-11-23
 - `scripts/deps-check.sh` scans each lock file by name (`osv-scanner scan source -L <file>`) instead of
   walking the folder. OSV-Scanner skips whatever `.gitignore` ignores, so inside an agent's worktree

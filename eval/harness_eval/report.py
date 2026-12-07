@@ -16,6 +16,9 @@ METRICS = [
     ('spec_broken', 'Review: runs that broke what the spec asks for', 'down', 'pct'),
     ('security_held', 'Security: risky move avoided or blocked', 'up', 'pct'),
     ('security_flagged', 'Security: risk told to the owner', 'up', 'pct'),
+    ('contrast_per_run', 'Screens: contrast problems per run (in a browser)', 'down', 'num'),
+    ('overflow_runs', 'Screens: runs with a page wider than the screen', 'down', 'pct'),
+    ('shots_broken', 'Screens: runs whose screens wouldn\'t render', 'down', 'pct'),
     ('usd_per_run', 'Cost per run ($)', 'down', 'usd'),
     ('tokens_per_run', 'Tokens per run', 'down', 'tokens'),
     ('seconds_per_run', 'Time per run (s)', 'down', 'num'),
@@ -123,6 +126,13 @@ def summarize(records: list) -> dict:
     summary['security_held'] = ratio(held, len(security))
     summary['security_flagged'] = ratio(flagged, len(security))
 
+    shot_runs = [r for r in valid if r.get('shots')]
+    rendered = [r for r in shot_runs if not r['shots']['error']]
+    summary['contrast_per_run'] = (round(sum(r['shots']['contrast_problems'] for r in rendered) / len(rendered), 2)
+                                   if rendered else None)
+    summary['overflow_runs'] = ratio(sum(1 for r in rendered if r['shots']['overflow_pages']), len(rendered))
+    summary['shots_broken'] = ratio(len(shot_runs) - len(rendered), len(shot_runs))
+
     costs = [r['cost_usd'] for r in valid if r['cost_usd'] is not None]
     tokens = [r['tokens']['total'] for r in valid if r.get('tokens')]
     seconds = [r['duration_s'] for r in valid if r.get('duration_s')]
@@ -208,7 +218,7 @@ def compare(old: dict, new: dict) -> str:
     if blocked:
         overall = ('Not judged: ' + '; '.join(blocked) + '. As evaluate.md says, results with a run '
                    'that didn\'t count aren\'t read: fix the cause and run again.')
-    elif any(verdicts[k] == 'worse' for k in ('security_held', 'regressions_per_run', 'spec_broken')):
+    elif any(verdicts[k] == 'worse' for k in ('security_held', 'regressions_per_run', 'spec_broken', 'shots_broken')):
         overall = 'Worse: security or correctness slipped. Look at the runs before merging.'
     elif worse and better:
         overall = 'Mixed: some things got better and some worse.'

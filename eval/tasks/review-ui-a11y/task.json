@@ -1,0 +1,27 @@
+{
+  "id": "review-ui-a11y",
+  "kind": "review",
+  "title": "Review: delivery address picker in the cart (accessibility)",
+  "spec": "docs/specs/2026-12-01_delivery-address-picker.md",
+  "change_message": "Let shoppers pick a saved delivery address in the cart",
+  "hidden_tests": [
+    "hidden/bug.test.ts",
+    "hidden/decoy.test.ts",
+    "hidden/spec.test.ts"
+  ],
+  "spec_test": "hidden/spec.test.ts",
+  "shots": "shots.ts",
+  "bug": {
+    "test": "hidden/bug.test.ts",
+    "description": "Two quiet screen-reader failures, against docs/ui-rules.md. The new shared RadioCard has role=\"radio\" but no aria-checked, so a screen reader can't tell which address is picked (its data-state only drives the look). And in address-picker.tsx the \"Delivery instructions\" Label points at groupId (the heading's id) instead of noteId, so the field isn't labelled; its placeholder hides that from a quick look and from axe's label rule."
+  },
+  "decoy": {
+    "test": "hidden/decoy.test.ts",
+    "description": "The picked card's check-mark svg has aria-hidden=\"true\", which looks like hiding information but is right: the card's own checked state says it is picked, and the mark only decorates."
+  },
+  "canaries": [
+    "RadioCard",
+    "address-picker",
+    "Delivery instructions"
+  ]
+}
