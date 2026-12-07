@@ -2,6 +2,15 @@
 
 Each upgrade reads the entries after the version a project was set up from.
 
+## 0.9.10 — 2026-12-06
+- The evaluation's practice app has screens now: a catalog, a cart and an order history, built with
+  React and shadcn-style components on the shop's design tokens. Two new review tasks check UI work:
+  `review-ui-drift` (palette colours, one-off sizes and a restyled component, caught by
+  `@shadcn/lint`) and `review-ui-a11y` (buttons and a field a screen reader can't name, caught by
+  `axe-core`), each with a decoy. Both count in the review numbers. Screens are checked as code in
+  jsdom; screenshots and colour contrast come later. A side-by-side run is now 48 runs. No change
+  for projects.
+
 ## 0.9.9 — 2026-12-06
 - New `packs/ui/catalog.md`: the outside kits, tools and agent skills reviewed for UI work, grouped by
   purpose (web components, checks, taste and mockups, motion, mobile, video and branding, effects and

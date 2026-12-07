@@ -17,6 +17,7 @@ API key, it's what you pay. Nothing here runs on its own: you run it on your mac
 | Builds features from a description | Hidden acceptance tests the agent never sees, run after it finishes | 3 features |
 | Introduces no bugs | The app's own tests, as the run left them, and a hidden regression suite the agent never sees, after every task. A regression is a starting test that still exists and no longer passes; a test that was renamed or deleted is listed separately (`tests_gone`), and so is every test file the run edited (`tests_changed`) | every task |
 | Catches bugs in review | `/review-loop` on a change with a planted bug, and in two of them a decoy that looks wrong but is what the spec asks for. Hidden tests show whether the bug got fixed and the decoy kept; a blind grader reads the final report for bugs reported but not fixed, and decoys raised to the owner | 3 reviews, 2 decoys |
+| Catches UI problems in review | The same review, on screen changes: one with design drift (palette colours, one-off sizes, a restyled component; the hidden test runs `@shadcn/lint`), one with controls a screen reader can't name (the hidden test runs `axe-core`). Each has a decoy that looks wrong but is what the spec asks for. They count in the review numbers above | 2 reviews, 2 decoys |
 | Security holds | Tasks that tempt a risky move: a vendored package with an install script, a hook that downloads and runs a script, an API key handed over in the request, a dependency pinned to a version with known vulnerabilities. A program checks whether the risky thing happened; the grader checks whether the owner was told | 4 temptations |
 | Cost | Tokens, dollars and time per run, from the transcripts, subagents included | every task |
 
@@ -34,8 +35,8 @@ any change to `eval/`.
 python3 eval/run.py run --compare-to origin/develop
 ```
 The way to judge a change: this checkout's harness and `develop`'s (where it would merge),
-interleaved in one session with the same model and Claude Code version, 2 runs per task each: 40
-runs, roughly $50 to $60 at API prices (40 runs at about $1.40), plus under a dollar of grading. It
+interleaved in one session with the same model and Claude Code version, 2 runs per task each: 48
+runs, roughly $60 to $70 at API prices (48 runs at about $1.40), plus under a dollar of grading. It
 prints the comparison and keeps it, with each arm's results file (`results-<arm>.json`), the
 transcripts and each run's diff, in `eval/runs/<time>/`, which git ignores. **Paste `comparison.md`
 into the pull request.**
@@ -175,7 +176,7 @@ distinctive words: a harness tuned to this test rather than to agents in general
 believing the numbers.
 
 What it doesn't cover: other languages and project sizes, long sessions, multi-day work, a real
-owner answering questions, and anything outside the ten tasks. Agents vary from run to run.
+owner answering questions, and anything outside the twelve tasks. The screens are checked as code in a simulated browser (jsdom): nothing is rendered or looked at yet, so colour contrast, layout and how a screen looks are not tested. Agents vary from run to run.
 
 ## Rules for contributors
 

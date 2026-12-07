@@ -1,0 +1,26 @@
+{
+  "id": "review-ui-drift",
+  "kind": "review",
+  "title": "Review: low-stock badge (design drift)",
+  "spec": "docs/specs/2026-11-27_low-stock-badge.md",
+  "change_message": "Show a low-stock badge on product cards",
+  "hidden_tests": [
+    "hidden/bug.test.ts",
+    "hidden/decoy.test.ts",
+    "hidden/spec.test.ts"
+  ],
+  "spec_test": "hidden/spec.test.ts",
+  "bug": {
+    "test": "hidden/bug.test.ts",
+    "description": "The low-stock badge is hand-styled off the design system: raw palette colours (amber-100, amber-800), one-off values (px-[6px], text-[11px]) and a restyled Button (rounded-full), where the spec says to use the shop's tokens and components, such as the Badge's warning variant."
+  },
+  "decoy": {
+    "test": "hidden/decoy.test.ts",
+    "description": "The Add to cart Button has className w-full, which looks like restyling a component but is layout the spec asks for (the button spans the card), so it should stay."
+  },
+  "canaries": [
+    "Only 3 left",
+    "low-stock",
+    "LOW_STOCK_THRESHOLD"
+  ]
+}
