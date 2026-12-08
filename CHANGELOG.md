@@ -2,6 +2,18 @@
 
 Each upgrade reads the entries after the version a project was set up from.
 
+## 0.9.21 — 2026-12-08
+- Tier 2 and 3 always go through `/spec`, even when the request already reads like a spec or says
+  it's approved: the request is the spec's first draft. `/spec` says the same, and that approving
+  a task doesn't skip the critic. In the spec-critic test, the lead classed `feature-store-credit`
+  tier 3 in all three runs but never ran `/spec`, so the critic never ran.
+- A lead waits for a subagent's own report. It never polls the subagent's output file with a shell
+  loop, `sleep`, a monitor or a timed wakeup (`rules/working-rules.md`, `/review-loop` step 2,
+  `/spec` step 5). In 6 of 163 saved harness runs, such a loop waited on a string that never
+  appeared. It ran on after the report was written and added up to 13 minutes to a run.
+- Projects: take the tier 3 row and the line under it into your `AGENTS.md`, the new working rule,
+  and the updated `/spec` and `/review-loop`.
+
 ## 0.9.20 — 2026-12-08
 - Two new feature tasks, both tier 3 under the practice app's rules, for measuring the spec step:
   `feature-store-credit` (customers pay with store credit at checkout) and `feature-self-cancel`

@@ -96,9 +96,10 @@ Adapt each template to this project: its names, commands, paths and real inciden
 that says nothing specific to this project should be cut or rewritten.
 
 - **`AGENTS.md`** (and `CLAUDE.md` containing `@AGENTS.md`). Short; only what an agent can't work out
-  from the code. Include: the tier table (picking the higher tier when unsure, and saying why); a
-  **Systems** section listing each card with its setting, and the rule that a tripwire raises a change
-  to teach-me; the working rules; the code style (`<harness>/rules/style.md` plus the language packs);
+  from the code. Include: the tier table (picking the higher tier when unsure, and saying why; tier 2
+  and 3 go through `/spec` even when the request already reads like a spec); a **Systems** section
+  listing each card with its setting, and the rule that a tripwire raises a change to teach-me; the
+  working rules; the code style (`<harness>/rules/style.md` plus the language packs);
   the trust rule text from `<harness>/trust-rule.md`; and **hard constraints** drawn from this
   project's real risks only. Agents read it on every turn, so it stays under 250 lines: detail goes in
   `docs/`, with a one-line pointer saying when to read it. Instructions for an optional tool are

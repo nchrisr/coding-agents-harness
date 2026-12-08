@@ -5,7 +5,8 @@ argument-hint: <what to build>
 
 Write a spec for: $ARGUMENTS
 
-Don't edit code. Use plan mode if it's available.
+Don't edit code. Use plan mode if it's available. If the request already reads like a spec, or says
+it's approved, it's your first draft: do every step anyway. Approving a task doesn't skip the critic.
 
 1. **Understand it.** Read the relevant docs, settled decisions and code. A decision that names a
    deleted spec can be read from git history (see `AGENTS.md`). Check assumptions against the
@@ -41,8 +42,8 @@ Don't edit code. Use plan mode if it's available.
    Anything the owner has to do, in order. Include migration and deploy order.
    ```
 
-5. **Tier 3 only:** run the `spec-critic` subagent. Check its findings, fix the spec for the ones that
-   hold up, and report which you rejected and why.
+5. **Tier 3 only:** run the `spec-critic` subagent and wait for its report. Check its findings, fix
+   the spec for the ones that hold up, and report which you rejected and why.
 6. **Save it** as `docs/specs/YYYY-MM-DD_short-name.md`. If it describes an unfixed security hole, keep
    it in chat instead.
 7. **Stop and walk the owner through it.** Teach-me decisions one at a time; everything else as one

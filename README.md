@@ -101,7 +101,10 @@ project's systems:
 |---|---|---|
 | 1 | Docs, comments, tests only, a rename | Make it; checks pass |
 | 2 | A feature or fix inside one system | Spec (`/spec`), build, `/review-loop` |
-| 3 | Money, refunds, access, dependencies, anything on a teach-me card | Spec with `spec-critic`, owner approves, build, `/review-loop` |
+| 3 | Money, refunds, access, dependencies, anything on a teach-me card | Spec (`/spec`, which runs `spec-critic`), owner approves, build, `/review-loop` |
+
+Tier 2 and 3 always go through `/spec`, even when the request already reads like a spec or says it's
+approved: the request is the spec's first draft.
 
 - `docs/systems/money-and-numbers.md` — teach-me
 - `docs/systems/sign-in-and-access.md` — teach-me
