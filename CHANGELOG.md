@@ -2,6 +2,13 @@
 
 Each upgrade reads the entries after the version a project was set up from.
 
+## 0.9.17 — 2026-12-07
+- The eval keeps every side-by-side verdict, with the grader's reason, in each results file
+  (`side_by_side_pairs`), and the comparison shows them per task. Before, only the totals were kept.
+- Time per run is now wall time (`wall_seconds_per_run`). It used the transcript's duration, which
+  covers only the last turn: about 12 seconds when subagents run in the background. Older results
+  files show it as n/a. No change for projects.
+
 ## 0.9.16 — 2026-12-07
 - Eval runs can't schedule a later turn: `ScheduleWakeup` and the Cron tools are blocked in every
   arm, as the web tools are. In the state-map test, one run waiting on a slow subagent set a wakeup

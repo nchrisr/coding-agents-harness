@@ -126,7 +126,7 @@ def one_run(job: dict, args, budget: Budget, out_dir: Path) -> dict:
             'final_text': facts['final_text'][:12000],
         })
         state = 'ok' if not problems else 'DOESN\'T COUNT: ' + '; '.join(problems)
-        say(f'  done  {label}: ${facts["cost_usd"] or 0:.2f}, {facts["duration_s"]}s, {state}')
+        say(f'  done  {label}: ${facts["cost_usd"] or 0:.2f}, {ran["wall_seconds"]}s, {state}')
     except EvalError as error:
         record.update({'valid': False, 'problems': [f'evaluation error: {error}'], 'cost_usd': None})
         say(f'  error {label}: {error}')
@@ -244,22 +244,28 @@ def evaluate(args) -> int:
             record['graded'] = answers[key]
 
     pairwise = {}
+    pair_verdicts = {}
     if side_by_side and not args.no_side_by_side:
         pairs = side_by_side_pairs(records, tasks, arms, out_dir)
         say(f'Comparing {len(pairs)} pairs of changes side by side, under random ids...')
-        verdicts, pair_usd = grade.compare_pairs(pairs, args.grader_model, workdir=root)
+        verdicts, reasons, pair_usd = grade.compare_pairs(pairs, args.grader_model, workdir=root)
         grading_usd += pair_usd
         for pair in pairs:
             verdict = verdicts.get(pair['key'])
             tally = pairwise.setdefault(pair['arm'], {'better': 0, 'worse': 0, 'same': 0, 'unanswered': 0})
             if verdict == pair['arm']:
-                tally['better'] += 1
+                outcome = 'better'
             elif verdict == 'baseline':
-                tally['worse'] += 1
+                outcome = 'worse'
             elif verdict == 'same':
-                tally['same'] += 1
+                outcome = 'same'
             else:
-                tally['unanswered'] += 1
+                outcome = None
+            tally[outcome or 'unanswered'] += 1
+            _, task_id, run_number = pair['key'].rsplit('/', 2)
+            pair_verdicts.setdefault(pair['arm'], []).append({
+                'task': task_id, 'run': int(run_number), 'verdict': outcome,
+                'why': reasons.get(pair['key'], '')})
 
     written = []
     for arm in arms:
@@ -267,6 +273,8 @@ def evaluate(args) -> int:
         results = build_results(arm, mine, args, grading_usd / max(len(arms), 1))
         if arm['name'] in pairwise:
             results['side_by_side'] = pairwise[arm['name']]
+            results['side_by_side_pairs'] = sorted(pair_verdicts.get(arm['name'], []),
+                                                   key=lambda p: (p['task'], p['run']))
         write_json(arm['results'], results)
         written.append((arm, results))
         say(f'Wrote {arm["results"]}')
