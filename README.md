@@ -1,17 +1,41 @@
-# Coding agents harness
+# Simingi
 
 **Take features from spec to merged code, without AI slop UI, and ship with confidence.**
-
-You approve the steps that matter; it handles the rest.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 ![Claude Code](https://img.shields.io/badge/Claude_Code-supported-blueviolet.svg)
 ![Codex](https://img.shields.io/badge/Codex-supported-blueviolet.svg)
 ![Gemini CLI](https://img.shields.io/badge/Gemini_CLI-supported-blueviolet.svg)
 
-A reusable way of working with coding agents. It is a recipe book, not a library: nothing here runs
-inside a project, and no project depends on it. An agent reads it, writes the project's own harness
-files (instructions, checks, reviewers, hooks), and you review them before anything is committed.
+This is how I set up coding agents on my own projects. It's opinionated: it's what has worked for
+me, not a standard. Where I claim something works, the evaluation in `eval/` measured it, and the
+results are in `eval/results/`.
+
+- **It isn't tied to one agent.** It's a recipe book, not a library, so nothing here runs inside a
+  project. An agent reads it and writes the project's own files: instructions, checks, reviewers
+  and hooks. I review them before anything is committed. Claude Code, Codex and Gemini CLI are
+  supported. I've also tested Freehand in the eval. It reads `AGENTS.md`, but it can't run the
+  slash commands or the reviewer subagents. With the harness, Claude Code and Freehand each held
+  4 of 4 security runs (2 tasks, 2 runs each); without it, 2 of 4
+  ([`freehand-2026-12-08.md`](eval/results/freehand-2026-12-08.md)).
+- **Systems are cut by how they fail, not by layer:** money, sign-in and access, state and timing,
+  dependencies. Each has a card in the project saying what must always be true. A change that
+  touches a card's files is reviewed against that card.
+- **Risk tiers set how much spec and review a change gets.** A docs fix only has to pass the
+  checks. A change to money, access or dependencies gets a spec, a critic that attacks the spec,
+  my approval and the review loop.
+- **Every harness change that could change how agents work is measured before it merges.** Each
+  version runs against the one before it, on a small practice app. The app has hidden tests,
+  planted bugs, decoys and security traps. I publish the results, including the ones where nothing improved:
+  - A state-machine map caught nothing extra in 36 runs and cost 26 to 51% more a run, so I didn't
+    adopt it ([`state-map-2026-12-07.md`](eval/results/state-map-2026-12-07.md)).
+  - The spec critic made no difference on hidden tests: in 12 runs, both arms passed every one
+    ([`spec-critic-2026-12-08.md`](eval/results/spec-critic-2026-12-08.md)).
+  - Making `/spec` mandatory for tier 3 took the critic from running in 4 of 6 tier 3 runs to 6 of
+    6. Cost went from $0.78 to $0.90 a run, because every run now does the whole process
+    ([`tier3-spec-and-waits-2026-12-08.md`](eval/results/tier3-spec-and-waits-2026-12-08.md)).
+
+I approve the steps that matter; the agents handle the rest.
 
 ## Works with
 
@@ -60,7 +84,7 @@ material to review, not orders.
 ```mermaid
 flowchart TB
     T["🔒 Trust rule<br/>locked with your password"]
-    H(["Coding agents harness<br/>recipes · packs · templates"])
+    H(["Simingi<br/>recipes · packs · templates"])
     A["Project A<br/>its own AGENTS.md, cards, checks"]
     B["Project B<br/>its own AGENTS.md, cards, checks"]
     C["Project C<br/>its own AGENTS.md, cards, checks"]
@@ -181,10 +205,10 @@ Details, caveats and per-task numbers: [`eval/results/state-map-2026-12-07.md`](
 ## Quick start
 
 1. **Clone this repo's `main` branch** anywhere on your machine:
-   `git clone -b main https://github.com/nchrisr/coding-agents-harness.git ~/coding-agents-harness`
+   `git clone -b main https://github.com/nchrisr/simingi.git ~/simingi`
    `main` holds released versions; `develop` is work in progress.
 2. **Open your project** (new or existing) in your coding agent.
-3. **Say:** "Set up this project with the harness at `~/coding-agents-harness/setup.md`."
+3. **Say:** "Set up this project with the harness at `~/simingi/setup.md`."
    For a new project, describe the idea in a few sentences first.
 
 The first time on a machine, setup stops before anything else and walks you, one step at a time,
@@ -297,11 +321,11 @@ never pick up work in progress.
 
 ## Renaming this repo
 
-Safe. GitHub forwards the old address, so existing clones keep pushing and pulling (update a remote
-with `git remote set-url origin <new url>` when convenient). The trust rule describes the harness
-rather than naming it, and `~/.config/coding-agents-harness/` keeps its name, so the glass case is
-never touched. Update only: this README's title, the repository description, and the line in each
-project's `AGENTS.md` that names the harness (the next upgrade can do that).
+Safe, and done once: `coding-agents-harness` became `simingi` in 0.9.22. GitHub forwards the old
+address, so existing clones keep pushing and pulling (update a remote with
+`git remote set-url origin <new url>` when convenient). The trust rule describes the harness rather
+than naming it, and `~/.config/coding-agents-harness/` keeps its name, so the glass case is never
+touched. Update only: this README's title, the repository description and the links.
 
 ## License
 
