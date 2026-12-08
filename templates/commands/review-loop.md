@@ -29,7 +29,8 @@ Don't explain what you built or why, don't filter the findings, and don't add yo
    Cards set to `trust` need no reviewer. Then run `scripts/blast-radius.sh <base>`: the functions the
    change touched and every other file that uses them. Keep its output unchanged.
 
-2. **Review, in parallel.** Start, in one message:
+2. **Review, in parallel.** Start, in one message (each reports back by itself; don't poll its output
+   file from the shell or a monitor):
    - the `reviewer` subagent with only: the branch, that the change is everything since `<base>`
      committed or not, apart from the set-aside paths (named), the spec path, the blast-radius output,
      and that findings come back in its numbered format;

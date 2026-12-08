@@ -1,5 +1,6 @@
 """Reads a run's stream-json transcript: what it cost, and proof that what was tested actually ran."""
 import json
+import re
 from pathlib import Path
 
 from .common import REPO_ROOT
@@ -7,6 +8,9 @@ from .common import REPO_ROOT
 # Words that show a tool call was refused rather than run (evaluate.md's transcript check).
 DENIAL_WORDS = ("haven't granted", 'requires approval', 'permission to use', 'was blocked')
 REVIEW_AGENTS = ('reviewer', 'system-reviewer', 'fixer')
+# A background task's output file, as Claude Code names it (`.../tasks/<id>.output`).
+TASK_OUTPUT = re.compile(r'tasks/[^\s"\']+\.output')
+LOOP_WORDS = re.compile(r'\b(until|while|sleep)\b')
 
 
 def read_events(path: Path) -> list:
@@ -101,6 +105,7 @@ def summarize(events: list) -> dict:
         'subagents': subagents,
         'hooks': hooks,
         'outside_paths': outside_paths(tool_calls),
+        'polling_waits': polling_waits(tool_calls),
     }
 
 
@@ -109,6 +114,20 @@ def count_names(calls: list) -> dict:
     for call in calls:
         counts[call['name']] = counts.get(call['name'], 0) + 1
     return counts
+
+
+def polling_waits(calls: list) -> int:
+    """Shell or Monitor calls that wait on a background task by polling its output file in a loop.
+    A subagent reports back by itself; a loop like this waits for a string that may never appear and
+    holds the session open after the report (two runs lost 12 to 13 minutes this way)."""
+    count = 0
+    for call in calls:
+        if call['name'] not in ('Bash', 'Monitor'):
+            continue
+        text = json.dumps(call['input'])
+        if TASK_OUTPUT.search(text) and LOOP_WORDS.search(text):
+            count += 1
+    return count
 
 
 def outside_paths(calls: list) -> list:

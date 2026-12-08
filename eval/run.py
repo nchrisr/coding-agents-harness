@@ -55,7 +55,7 @@ class Budget:
 def one_run(job: dict, args, budget: Budget, out_dir: Path) -> dict:
     task, arm, n = job['task'], job['arm'], job['n']
     label = f'{arm["name"]}/{task["id"]}#{n}'
-    record = {'task': task['id'], 'kind': task['kind'], 'arm': arm['name'], 'run': n}
+    record = {'task': task['id'], 'kind': task['kind'], 'tier': task.get('tier'), 'arm': arm['name'], 'run': n}
     if budget.exhausted():
         record.update({'valid': False, 'problems': ['skipped: the total budget was used up'],
                        'cost_usd': None})
@@ -125,6 +125,7 @@ def one_run(job: dict, args, budget: Budget, out_dir: Path) -> dict:
             'tool_calls': facts['tool_calls'],
             'tool_counts': facts['tool_counts'],
             'subagents': facts['subagents'],
+            'polling_waits': facts.get('polling_waits'),
             'hooks': len(facts['hooks']),
             'model_seen': facts['init']['model'],
             'claude_code_version': facts['init']['claude_code_version'],

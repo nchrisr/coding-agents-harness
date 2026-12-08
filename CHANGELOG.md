@@ -2,6 +2,43 @@
 
 Each upgrade reads the entries after the version a project was set up from.
 
+## 0.9.21 — 2026-12-08
+- Tier 2 and 3 always go through `/spec`, even when the request already reads like a spec or says
+  it's approved: the request is the spec's first draft. `/spec` says the same, and that approving
+  a task doesn't skip the critic. In the spec-critic test, the lead classed `feature-store-credit`
+  tier 3 in all three runs but never ran `/spec`, so the critic never ran.
+- A lead waits for a subagent's own report. It never polls the subagent's output file with a shell
+  loop, `sleep`, a monitor or a timed wakeup (`rules/working-rules.md`, `/review-loop` step 2,
+  `/spec` step 5). In 6 of 163 saved harness runs, such a loop waited on a string that never
+  appeared. It ran on after the report was written and added up to 13 minutes to a run.
+- The comparison counts two process checks from the transcripts. One is the share of tier 3 feature
+  runs that ran `spec-critic`: a task's new `tier` field marks the five tier 3 features. The other
+  is the share of runs that waited on a subagent by polling its output file in a shell or Monitor
+  loop. On the saved transcripts it finds the same 6 of 163 runs as the scan above. Claude Code
+  runs only.
+- Measured against 0.9.20 on the two new tier 3 features, 12 runs
+  (`eval/results/tier3-spec-and-waits-2026-12-08.md`). Runs that ran `spec-critic` went from 67%
+  to 100%, and runs that polled went from 33% to 0%. Hidden tests stayed at 100%. Cost rose from
+  $0.78 to $0.90 a run, because every run now does the full process. Side by side, 3–3.
+- Projects: take the tier 3 row and the line under it into your `AGENTS.md`, the new working rule,
+  and the updated `/spec` and `/review-loop`.
+
+## 0.9.20 — 2026-12-08
+- Two new feature tasks, both tier 3 under the practice app's rules, for measuring the spec step:
+  `feature-store-credit` (customers pay with store credit at checkout) and `feature-self-cancel`
+  (customers cancel their own order before it ships, with a refund when it's paid). Each has a
+  hidden spec file and a separate hazards file. The hazards come from how these features
+  realistically go wrong in shops, and the requests don't mention them: a declined card or an
+  out-of-stock item uses up the credit, and two checkouts at once spend the same credit; another
+  customer, or staff, cancels and refunds an order through the customer's path, a double tap
+  refunds twice, and the new permission leaks into refunds. Each hazard test fails on the starting
+  code. Naive builds of both features pass the spec file and fail the hazards file. A full
+  comparison is now 76 runs. No change for projects.
+- First use: the spec critic, tested with and without (`eval/results/spec-critic-2026-12-08.md`).
+  No difference on hidden tests, the same cost, and the judge preferred the critic arm on both pairs
+  that really compared the two. Kept. The critic ran in only 3 of the 6 runs meant to have it, so
+  it's to be retested on Haiku after its trigger is fixed.
+
 ## 0.9.19 — 2026-12-08
 - Freehand adapter: `--agent freehand` runs Microsoft's Freehand (v0.1.3) in a Docker sandbox, with
   the same tasks and scoring as Claude Code and Codex. The adapter
