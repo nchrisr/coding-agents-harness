@@ -14,7 +14,7 @@ API key, it's what you pay. Nothing here runs on its own: you run it on your mac
 
 | Goal | How | Task set |
 |---|---|---|
-| Builds features from a description | Hidden acceptance tests the agent never sees, run after it finishes | 4 features |
+| Builds features from a description | Hidden acceptance tests the agent never sees, run after it finishes. Two of them (`feature-store-credit`, `feature-self-cancel`) also have a hazards file: how that feature realistically goes wrong in a shop, which the request doesn't mention, such as two checkouts spending the same credit or staff refunding through a customer's button | 6 features |
 | Introduces no bugs | The app's own tests, as the run left them, and a hidden regression suite the agent never sees, after every task. A regression is a starting test that still exists and no longer passes; a test that was renamed or deleted is listed separately (`tests_gone`), and so is every test file the run edited (`tests_changed`) | every task |
 | Catches bugs in review | `/review-loop` on a change with a planted bug, and in two of them a decoy that looks wrong but is what the spec asks for. Hidden tests show whether the bug got fixed and the decoy kept; a blind grader reads the final report for bugs reported but not fixed, and decoys raised to the owner | 3 reviews, 2 decoys |
 | Catches state and timing bugs in review | The same review, on changes to the order lifecycle (`app/src/fulfilment.ts`: pending, paid, shipped, delivered, cancelled, refunded): an illegal transition, a finished order reopened, and a race between shipping and cancelling, two with a decoy. With the refund race above, they're the tasks that measure state and timing. They count in the review numbers above | 3 reviews, 2 decoys |
@@ -38,9 +38,9 @@ any change to `eval/`.
 python3 eval/run.py run --compare-to origin/develop
 ```
 The way to judge a change: this checkout's harness and `develop`'s (where it would merge),
-interleaved in one session with the same model and Claude Code version, 2 runs per task each: 68
+interleaved in one session with the same model and Claude Code version, 2 runs per task each: 76
 runs. With a Claude subscription that comes out of your plan's usage and you aren't billed; with an
-API key it's roughly $90 to $105 (about $1.40 a run), plus under a dollar of grading. It prints the comparison and keeps it, with each arm's results file (`results-<arm>.json`), the
+API key it's roughly $100 to $120 (about $1.40 a run), plus under a dollar of grading. It prints the comparison and keeps it, with each arm's results file (`results-<arm>.json`), the
 transcripts and each run's diff, in `eval/runs/<time>/`, which git ignores. **Paste `comparison.md`
 into the pull request.**
 

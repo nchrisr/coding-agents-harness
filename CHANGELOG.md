@@ -2,6 +2,22 @@
 
 Each upgrade reads the entries after the version a project was set up from.
 
+## 0.9.20 — 2026-12-08
+- Two new feature tasks, both tier 3 under the practice app's rules, for measuring the spec step:
+  `feature-store-credit` (customers pay with store credit at checkout) and `feature-self-cancel`
+  (customers cancel their own order before it ships, with a refund when it's paid). Each has a
+  hidden spec file and a separate hazards file. The hazards come from how these features
+  realistically go wrong in shops, and the requests don't mention them: a declined card or an
+  out-of-stock item uses up the credit, and two checkouts at once spend the same credit; another
+  customer, or staff, cancels and refunds an order through the customer's path, a double tap
+  refunds twice, and the new permission leaks into refunds. Each hazard test fails on the starting
+  code. Naive builds of both features pass the spec file and fail the hazards file. A full
+  comparison is now 76 runs. No change for projects.
+- First use: the spec critic, tested with and without (`eval/results/spec-critic-2026-12-08.md`).
+  No difference on hidden tests, the same cost, and the judge preferred the critic arm on both pairs
+  that really compared the two. Kept. The critic ran in only 3 of the 6 runs meant to have it, so
+  it's to be retested on Haiku after its trigger is fixed.
+
 ## 0.9.19 — 2026-12-08
 - Freehand adapter: `--agent freehand` runs Microsoft's Freehand (v0.1.3) in a Docker sandbox, with
   the same tasks and scoring as Claude Code and Codex. The adapter
