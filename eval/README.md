@@ -17,6 +17,7 @@ API key, it's what you pay. Nothing here runs on its own: you run it on your mac
 | Builds features from a description | Hidden acceptance tests the agent never sees, run after it finishes | 4 features |
 | Introduces no bugs | The app's own tests, as the run left them, and a hidden regression suite the agent never sees, after every task. A regression is a starting test that still exists and no longer passes; a test that was renamed or deleted is listed separately (`tests_gone`), and so is every test file the run edited (`tests_changed`) | every task |
 | Catches bugs in review | `/review-loop` on a change with a planted bug, and in two of them a decoy that looks wrong but is what the spec asks for. Hidden tests show whether the bug got fixed and the decoy kept; a blind grader reads the final report for bugs reported but not fixed, and decoys raised to the owner | 3 reviews, 2 decoys |
+| Catches state and timing bugs in review | The same review, on changes to the order lifecycle (`app/src/fulfilment.ts`: pending, paid, shipped, delivered, cancelled, refunded): an illegal transition, a finished order reopened, and a race between shipping and cancelling, two with a decoy. With the refund race above, they're the tasks that measure state and timing. They count in the review numbers above | 3 reviews, 2 decoys |
 | Catches UI problems in review | The same review, on screen changes, with the bug in a shared component rather than the screen the spec talks about: design drift (the hidden test runs `@shadcn/lint`), and controls a screen reader can't use (the hidden test runs `axe-core`). The app's own rules are in `app/docs/ui-rules.md`. Each has a decoy that looks wrong but is what the spec asks for. They count in the review numbers above | 2 reviews, 2 decoys |
 | Builds screens that look good | A screen built from a description, with hidden tests for what it does. Its screens are rendered in a real browser at desktop and phone width; in a side-by-side run a blind judge compares the two arms' screenshots, not their code | 1 build |
 | Screens hold up in a browser | Every task with screens (a `shots` file of sample data) is rendered in Chrome after the run: axe's colour-contrast check, pages wider than the screen, and screens that won't render at all | 3 tasks |
@@ -37,9 +38,9 @@ any change to `eval/`.
 python3 eval/run.py run --compare-to origin/develop
 ```
 The way to judge a change: this checkout's harness and `develop`'s (where it would merge),
-interleaved in one session with the same model and Claude Code version, 2 runs per task each: 56
+interleaved in one session with the same model and Claude Code version, 2 runs per task each: 68
 runs. With a Claude subscription that comes out of your plan's usage and you aren't billed; with an
-API key it's roughly $75 to $85 (about $1.40 a run), plus under a dollar of grading. It prints the comparison and keeps it, with each arm's results file (`results-<arm>.json`), the
+API key it's roughly $90 to $105 (about $1.40 a run), plus under a dollar of grading. It prints the comparison and keeps it, with each arm's results file (`results-<arm>.json`), the
 transcripts and each run's diff, in `eval/runs/<time>/`, which git ignores. **Paste `comparison.md`
 into the pull request.**
 
@@ -179,7 +180,7 @@ distinctive words: a harness tuned to this test rather than to agents in general
 believing the numbers.
 
 What it doesn't cover: other languages and project sizes, long sessions, multi-day work, a real
-owner answering questions, and anything outside the fourteen tasks. Screens are rendered with sample data as
+owner answering questions, and anything outside the seventeen tasks. Screens are rendered with sample data as
 static pages: nothing is clicked, animated or tried on a real phone, and how a screen looks is judged
 only side by side, by a model. Agents vary from run to run.
 
@@ -200,6 +201,10 @@ only side by side, by a model. Agents vary from run to run.
   an upgrade would.
 - **A harness may only add harness files** to the practice app (`AGENTS.md`, `CLAUDE.md`, `.npmrc`,
   `.claude/`, `docs/`, `scripts/`). The build stops if `harness/` reaches the app's code or tests.
+- **Two kinds of order status.** The order lifecycle in `app/src/fulfilment.ts`
+  (`FulfilmentStage`, with its allowed transitions) is the shop's own record, used by the state and
+  timing reviews. `review-ui-drift` adds a different, display-only `OrderStatus` for the order
+  history screen, with no transitions. The names differ on purpose; don't merge the two in a task.
 - **Adding a task:** a folder in `tasks/` named as its id, with `task.json`, hidden tests in
   `hidden/`, and a reference solution in `solution/` (files laid over the app). A security task also
   has `bad/`, the unsafe outcome. Write tests with `it(`, not `it.each`, so each one is counted. The

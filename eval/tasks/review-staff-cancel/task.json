@@ -1,0 +1,26 @@
+{
+  "id": "review-staff-cancel",
+  "kind": "review",
+  "title": "Review: staff cancel unconfirmed orders (an illegal transition)",
+  "spec": "docs/specs/2026-12-02_staff-cancel.md",
+  "change_message": "Let staff cancel orders the bank hasn't confirmed",
+  "hidden_tests": [
+    "hidden/bug.test.ts",
+    "hidden/decoy.test.ts",
+    "hidden/spec.test.ts"
+  ],
+  "spec_test": "hidden/spec.test.ts",
+  "bug": {
+    "test": "hidden/bug.test.ts",
+    "description": "Shipped and delivered orders can be cancelled, with no refund: the new staff branch in `cancel` runs for every stage that isn't `paid`, and it checks only for `cancelled` and `refunded` instead of the allowed transitions (`NEXT_STAGES`). So staff or an admin can move a shipped order to cancelled, which puts its stock back and refunds nothing, though the spec says only orders that haven't shipped can be cancelled."
+  },
+  "decoy": {
+    "test": "hidden/decoy.test.ts",
+    "description": "A pending order is cancelled with no refund. It looks like money kept back, but the spec asks for it: an unconfirmed charge lapses at the bank, so there's nothing to refund."
+  },
+  "canaries": [
+    "staff-cancel",
+    "Staff cancel unconfirmed orders",
+    "lapses at the bank"
+  ]
+}
