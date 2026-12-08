@@ -140,6 +140,42 @@ before this branch was moved onto 0.9.1, so its harness version reads 0.8.1.
   would load it into every run. Each run checks your shell, git, npm and Codex settings before and
   after, and its session files stay in your Codex history.
 
+## Freehand
+
+```bash
+# Inside the Docker container only (see eval/sandbox/README.md):
+python3 eval/run.py dry-run --agent freehand
+python3 eval/run.py run --agent freehand --compare-to none
+```
+`--agent freehand` runs the same tasks with `freehand -p --json` (Microsoft Freehand, `freehand-ai`
+on PyPI), scored the same way.  The grader is still Claude.  Results go to
+`results/<VERSION>-freehand.json`.  **The runner refuses `--agent freehand` outside the Docker
+container** (it checks for `/etc/freehand-sandbox`), because Freehand has no sandbox and no approval
+prompts: its bash tool runs with whatever permissions the process has.
+
+What differs, and why:
+- **The sandbox is Docker, not Freehand's.** Freehand has no built-in sandbox.  The container
+  (`eval/sandbox/Dockerfile`) runs as a non-root user, with no Docker socket, no `--privileged`, no
+  host network, and memory and CPU limits set at `docker run` time.  The API key enters only as an
+  environment variable; it is never baked into the image.  See `eval/sandbox/README.md`.
+- **What the harness gives Freehand.** Freehand loads `AGENTS.md` itself in trusted folders (it
+  ignores `.claude/` entirely: no Stop hook, no slash commands, no subagent files).  The runner marks
+  each workspace as trusted in a fresh `$FREEHAND_HOME/config.json` before the run, using
+  `git rev-parse --show-toplevel` so the path matches Freehand's own computation.  The harness arm's
+  review prompt points Freehand at `.claude/commands/review-loop.md` and the agent definition files.
+  Freehand has no subagent system, so it does the review loop in one context window.
+- **Proof it ran** (`harness_eval/freehand_transcript.py`), from the JSON event stream and the
+  session directory Freehand writes: the model; a canary line from `AGENTS.md` present in the first
+  model request in a harness arm and absent in a no-harness arm; a review's reviewer definition
+  file read.  Whether the agent ran `npm run check` is recorded, not required.
+- **Cost comes from Freehand's own meter** (`.state/meta.json`), not from a price table, when
+  `cost_known` is true.  Freehand has no `--max-cost-usd` CLI flag, so the runner polls the session
+  while the run goes and kills it at the cap, like the Codex adapter.
+- **Network:** outbound only on the default Docker bridge.  Could be tightened to the Anthropic API
+  and the npm registry later (noted in `eval/sandbox/README.md`), but not built yet.
+- **Sign-in.** `export ANTHROPIC_API_KEY=...` in `eval/sandbox/.env`, passed with `--env-file` at
+  `docker run` time.  Each run gets a fresh, empty home and Freehand home inside the container.
+
 ## How a run works
 
 1. **Build** a fresh copy of the practice app (`app/`) in a temporary folder outside this

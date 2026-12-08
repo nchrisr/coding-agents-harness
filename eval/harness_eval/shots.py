@@ -17,8 +17,14 @@ def take(task: dict, ws: Path, out_dir: Path, env_dir: Path) -> dict:
     (a screen the run broke counts as an error, not as zero problems)."""
     env = agent.scoring_env(env_dir)
     # The throwaway home hides Playwright's own browsers; point at the real folder for the fallback.
-    env['PLAYWRIGHT_BROWSERS_PATH'] = os.environ.get(
-        'PLAYWRIGHT_BROWSERS_PATH', str(Path.home() / 'Library/Caches/ms-playwright'))
+    # On macOS the cache is ~/Library/Caches/ms-playwright; on Linux it's ~/.cache/ms-playwright.
+    if 'PLAYWRIGHT_BROWSERS_PATH' in os.environ:
+        env['PLAYWRIGHT_BROWSERS_PATH'] = os.environ['PLAYWRIGHT_BROWSERS_PATH']
+    else:
+        home = Path.home()
+        mac = home / 'Library/Caches/ms-playwright'
+        linux = home / '.cache/ms-playwright'
+        env['PLAYWRIGHT_BROWSERS_PATH'] = str(mac if mac.is_dir() else linux)
     result = run(['node', str(RENDERER), str(ws), str(task['dir'] / task['shots']), str(out_dir)],
                  cwd=ws, env=env, timeout=300, check=False)
     try:

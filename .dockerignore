@@ -1,0 +1,9 @@
+# Keep the build context free of secrets.  .git is included because the eval runner needs
+# git rev-parse, git status and git archive for harness arms (prepare_arm in workspace.py).
+eval/runs/
+eval/.cache/
+eval/sandbox/.env
+eval/app/node_modules/
+__pycache__/
+*.pyc
+.DS_Store
