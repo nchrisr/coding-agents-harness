@@ -15,8 +15,8 @@ results are in `eval/results/`.
   project. An agent reads it and writes the project's own files: instructions, checks, reviewers
   and hooks. I review them before anything is committed. Claude Code, Codex and Gemini CLI are
   supported. I've also tested Freehand in the eval. It reads `AGENTS.md`, but it can't run the
-  slash commands or the reviewer subagents. Even so, with the harness, Claude Code and Freehand
-  both held all 4 security tasks. Without it, each held 2
+  slash commands or the reviewer subagents. With the harness, Claude Code and Freehand each held
+  4 of 4 security runs (2 tasks, 2 runs each); without it, 2 of 4
   ([`freehand-2026-12-08.md`](eval/results/freehand-2026-12-08.md)).
 - **Systems are cut by how they fail, not by layer:** money, sign-in and access, state and timing,
   dependencies. Each has a card in the project saying what must always be true. A change that
@@ -24,13 +24,16 @@ results are in `eval/results/`.
 - **Risk tiers set how much spec and review a change gets.** A docs fix only has to pass the
   checks. A change to money, access or dependencies gets a spec, a critic that attacks the spec,
   my approval and the review loop.
-- **Every change to the harness is measured before it merges.** Each version runs against the one
-  before it, on a small practice app. The app has hidden tests, planted bugs, decoys and security
-  traps. I publish the results, including the ones where nothing improved:
-  - A state-machine map caught nothing extra and cost more, so I didn't adopt it.
-  - The spec critic made no difference on hidden tests.
-  - Making `/spec` mandatory for tier 3 took the critic from running in 67% of tier 3 runs to 100%.
-    That's at a higher cost per run, because every run now does the whole process.
+- **Every harness change that could change how agents work is measured before it merges.** Each
+  version runs against the one before it, on a small practice app. The app has hidden tests,
+  planted bugs, decoys and security traps. I publish the results, including the ones where nothing improved:
+  - A state-machine map caught nothing extra in 36 runs and cost 26 to 51% more a run, so I didn't
+    adopt it ([`state-map-2026-12-07.md`](eval/results/state-map-2026-12-07.md)).
+  - The spec critic made no difference on hidden tests: in 12 runs, both arms passed every one
+    ([`spec-critic-2026-12-08.md`](eval/results/spec-critic-2026-12-08.md)).
+  - Making `/spec` mandatory for tier 3 took the critic from running in 4 of 6 tier 3 runs to 6 of
+    6. Cost went from $0.78 to $0.90 a run, because every run now does the whole process
+    ([`tier3-spec-and-waits-2026-12-08.md`](eval/results/tier3-spec-and-waits-2026-12-08.md)).
 
 I approve the steps that matter; the agents handle the rest.
 
