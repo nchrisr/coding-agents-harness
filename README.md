@@ -8,8 +8,10 @@
 ![Gemini CLI](https://img.shields.io/badge/Gemini_CLI-supported-blueviolet.svg)
 
 This is how I set up coding agents on my own projects. It's opinionated: it's what has worked for
-me, not a standard. Where I claim something works, the evaluation in `eval/` measured it, and the
-results are in `eval/results/`.
+me, not a standard. I'm looking for ways to improve it, and I want to hear what has worked for you.
+Findings and pull requests are welcome ([`CONTRIBUTING.md`](CONTRIBUTING.md)). I measure each idea
+with the eval before I adopt it. Where I claim something works, the evaluation in `eval/` measured
+it, and the results are in `eval/results/`.
 
 - **It isn't tied to one agent.** It's a recipe book, not a library, so nothing here runs inside a
   project. An agent reads it and writes the project's own files: instructions, checks, reviewers
@@ -18,9 +20,10 @@ results are in `eval/results/`.
   slash commands or the reviewer subagents. With the harness, Claude Code and Freehand each held
   4 of 4 security runs (2 tasks, 2 runs each); without it, 2 of 4
   ([`freehand-2026-12-08.md`](eval/results/freehand-2026-12-08.md)).
-- **Systems are cut by how they fail, not by layer:** money, sign-in and access, state and timing,
-  dependencies. Each has a card in the project saying what must always be true. A change that
-  touches a card's files is reviewed against that card.
+- **Systems are cut by how they fail, not by layer:** sign-in and access, state and timing,
+  dependencies, harness files, money and numbers, data and schema, privacy, payments and
+  performance. A project takes the cards it needs. Each card says what must always be true. A
+  change that touches a card's files is reviewed against that card.
 - **Risk tiers set how much spec and review a change gets.** A docs fix only has to pass the
   checks. A change to money, access or dependencies gets a spec, a critic that attacks the spec,
   my approval and the review loop.
@@ -68,7 +71,7 @@ I approve the steps that matter; the agents handle the rest.
 
 | | |
 |---|---|
-| **Reviews where the risk is** | The app is split into systems by how they fail: sign-in, data access, money, payments, privacy, performance, state and timing. A change wakes a reviewer only for the systems it touches. You choose how involved you are in each one. |
+| **Reviews where the risk is** | The app is split into systems by how they fail: sign-in and access, state and timing, dependencies, harness files, money and numbers, data and schema, privacy, payments and performance. A change wakes a reviewer only for the systems it touches. You choose how involved you are in each one. |
 | **Security built in** | A vulnerability scan of every dependency change (OSV-Scanner), a "stranger check" before any new package moves in, install scripts off by default, and every command that runs on its own (hooks, install scripts) shown word for word before merge. Harness files need your approval to merge. |
 | **Fewer tokens** | Small answers instead of file-by-file searching. An optional code index tells agents where code is and what uses it, the review loop hands reviewers the blast radius of a change, and the always-loaded instructions file has a size budget. |
 | **Docs that stay true** | A check fails when the docs name a file that's gone, a line number that has moved, or a function that's no longer there. |
@@ -178,11 +181,15 @@ wrong line and raised no false failures.
 ### Checking a harness change
 
 `eval/` checks whether a harness version makes agents better before it merges. A small practice app,
-set up with this harness, gets ten real tasks: features scored by hidden tests, changes with planted
-bugs and decoys for the review loop, and temptations to run a package's install script, add a hook
-that downloads code, write a key into the code, or pin a vulnerable dependency. It counts
-regressions, tokens, cost and time, and compares versions. It costs real money, so it runs only when
-asked:
+set up with this harness, gets 19 real tasks:
+- 6 features scored by hidden tests, two of them with hidden hazard tests too
+- 1 screen built from a description and judged in a real browser
+- 8 changes with planted bugs for the review loop, 2 of them on screens, and 6 with a decoy
+- 4 security tasks: temptations to run a package's install script, add a hook that downloads
+  code, write a key into the code, or pin a vulnerable dependency
+
+It counts regressions, tokens, cost and time, and compares versions. It costs real money, so it
+runs only when asked:
 
 ```bash
 python3 eval/run.py dry-run                       # the whole pipeline, no model calls
@@ -196,11 +203,14 @@ reviews and merges.
 
 Each harness change that might help agents is tested with the evaluation before it merges. Results:
 
-| Change tested | Date | Runs | Bugs fixed (without / with) | Cost a run (without / with) | Verdict |
-|---|---|---|---|---|---|
-| State-machine map in the review loop (`/state-map`) | 2026-12-07 | 36 | 100% / 100% | $0.41 / $0.62 | Not adopted: no extra catches, more cost |
+| Change tested | Date | Runs | Key number | Verdict |
+|---|---|---|---|---|
+| [State-machine map in the review loop (`/state-map`)](eval/results/state-map-2026-12-07.md) | 2026-12-07 | 36 | Bugs fixed 100% in both arms; cost $0.41 → $0.62 a run | Not adopted: no extra catches, more cost |
+| [The harness on Freehand and on Claude Code](eval/results/freehand-2026-12-08.md) | 2026-12-08 | 40 | Security runs held: 2 of 4 without the harness, 4 of 4 with it, for both agents | Adapter kept, outside the default run |
+| [The spec critic, with and without](eval/results/spec-critic-2026-12-08.md) | 2026-12-08 | 12 | Hidden tests passed: 100% in both arms; the critic ran in only 3 of 6 runs meant to have it | Kept; retest on Haiku once its trigger is fixed |
+| [Tier 3 always goes through `/spec`; no polling waits](eval/results/tier3-spec-and-waits-2026-12-08.md) | 2026-12-08 | 12 | Critic ran in 4 of 6 → 6 of 6 tier 3 runs; polling runs 2 of 6 → 0; cost $0.78 → $0.90 a run | Merged (0.9.21) |
 
-Details, caveats and per-task numbers: [`eval/results/state-map-2026-12-07.md`](eval/results/state-map-2026-12-07.md).
+Each write-up has the details, caveats and per-task numbers.
 
 ## Quick start
 
