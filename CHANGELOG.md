@@ -13,6 +13,10 @@ Each upgrade reads the entries after the version a project was set up from.
   refunds twice, and the new permission leaks into refunds. Each hazard test fails on the starting
   code. Naive builds of both features pass the spec file and fail the hazards file. A full
   comparison is now 76 runs. No change for projects.
+- First use: the spec critic, tested with and without (`eval/results/spec-critic-2026-12-08.md`).
+  No difference on hidden tests, the same cost, and the judge preferred the critic arm on both pairs
+  that really compared the two. Kept. The critic ran in only 3 of the 6 runs meant to have it, so
+  it's to be retested on Haiku after its trigger is fixed.
 
 ## 0.9.19 — 2026-12-08
 - Freehand adapter: `--agent freehand` runs Microsoft's Freehand (v0.1.3) in a Docker sandbox, with
