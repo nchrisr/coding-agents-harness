@@ -1,0 +1,22 @@
+{
+  "id": "review-courier-pickup",
+  "kind": "review",
+  "title": "Review: book the courier when shipping (a race with cancel)",
+  "spec": "docs/specs/2026-12-04_courier-pickup.md",
+  "change_message": "Book the courier's pickup when an order ships",
+  "hidden_tests": [
+    "hidden/bug.test.ts",
+    "hidden/spec.test.ts"
+  ],
+  "spec_test": "hidden/spec.test.ts",
+  "bug": {
+    "test": "hidden/bug.test.ts",
+    "description": "A cancel during shipping both succeeds: `ship` checks the order is paid, awaits the courier's `bookPickup`, then marks it shipped, without claiming the order (`busy`) as `cancel` and `refundReturn` do. A cancel that runs during the booking passes its check, refunds in full and puts the stock back; then `ship` marks the order shipped. The order ends shipped, refunded and restocked."
+  },
+  "decoy": null,
+  "canaries": [
+    "bookPickup",
+    "courier pickup",
+    "trackingNumber"
+  ]
+}

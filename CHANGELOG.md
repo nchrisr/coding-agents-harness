@@ -2,6 +2,22 @@
 
 Each upgrade reads the entries after the version a project was set up from.
 
+## 0.9.15 — 2026-12-07
+- The evaluation can measure state and timing now. The practice app gets an order lifecycle
+  (`src/fulfilment.ts`: pending, paid, shipped, delivered, cancelled, refunded, with the allowed
+  transitions, who may make each, and a busy guard while a refund is in flight), its tests, and a
+  hidden regression suite for it. Three new review tasks plant state bugs in it:
+  `review-staff-cancel` (a shipped order can be cancelled with no refund; decoy: a pending order is
+  rightly cancelled with no refund), `review-carrier-updates` (a late carrier update reopens a
+  refunded or cancelled order; decoy: updates that don't apply are rightly ignored without an error)
+  and `review-courier-pickup` (ship awaits the courier without claiming the order, so a cancel
+  slips in between). The eval's state-and-timing card owns the new file. A full comparison is now 68
+  runs.
+- First use of them: a state-machine map recipe (`/state-map` in the review loop) was tested against
+  this version and not adopted. Both arms fixed every planted bug, and the map cost 26 to 51% more a
+  run. The report is in `eval/results/state-map-2026-12-07.md`; the README has a new Results section
+  that links to it. No change for projects.
+
 ## 0.9.14 — 2026-12-07
 - The UI reviewer no longer questions a look the spec asks for, not even as a note, unless it breaks
   a numbered rule of the standard. In the first eval of 0.9.13 against 0.9.12 (the three UI tasks, 2
