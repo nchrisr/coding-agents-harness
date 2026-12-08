@@ -150,8 +150,9 @@ before this branch was moved onto 0.9.1, so its harness version reads 0.8.1.
 3. **Run the agent:** `claude -p --output-format stream-json --verbose`, in a clean environment
    (`env -i` with HOME, PATH, USER and TMPDIR, plus settings that keep your own git and npm
    configuration out), the same allowed tools in every arm, passed on the command line because a
-   project's permission list is ignored in an untrusted folder. No web tools. Each run has a dollar
-   cap and a time limit.
+   project's permission list is ignored in an untrusted folder. No web tools, and none that
+   schedule a later turn (`ScheduleWakeup`, the Cron tools): a run ends when the agent stops. Each
+   run has a dollar cap and a time limit.
 4. **Prove it ran** (`harness_eval/transcript.py`). A run doesn't count when: it ran on another
    model, any MCP server loaded, it ended in an error, any tool was denied, it named this repository
    or the hidden tests, it changed your home folder, or (in a harness arm) the harness's agents and

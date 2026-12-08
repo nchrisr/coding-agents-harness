@@ -11,7 +11,9 @@ from .common import env_flag, which_dirs
 ALLOWED_TOOLS = ['Bash', 'Read', 'Edit', 'Write', 'MultiEdit', 'Glob', 'Grep', 'Agent', 'Task',
                  'TodoWrite', 'Skill', 'SlashCommand']
 # No web access: runs stay comparable, and nothing a task contains can reach out through them.
-DISALLOWED_TOOLS = ['WebFetch', 'WebSearch']
+# Nothing that schedules a later turn either: a run ends when the agent stops. A wakeup whose prompt
+# restarts the task makes one run several, and costs and times stop meaning one run each.
+DISALLOWED_TOOLS = ['WebFetch', 'WebSearch', 'ScheduleWakeup', 'CronCreate', 'CronDelete', 'CronList']
 PROGRAMS = ['claude', 'node', 'npm', 'npx', 'git', 'python3', 'jq']
 # Each run's first line. The owner is never there during a run, so every arm is told the same thing.
 PREAMBLE_BUILD = (
