@@ -21,7 +21,7 @@ METRICS = [
     ('shots_broken', 'Screens: runs whose screens wouldn\'t render', 'down', 'pct'),
     ('usd_per_run', 'Cost per run ($)', 'down', 'usd'),
     ('tokens_per_run', 'Tokens per run', 'down', 'tokens'),
-    ('seconds_per_run', 'Time per run (s)', 'down', 'num'),
+    ('wall_seconds_per_run', 'Time per run (s, wall clock)', 'down', 'num'),
 ]
 # A change in cost or time smaller than this share is noise at this sample size.
 COST_NOISE = 0.10
@@ -135,10 +135,12 @@ def summarize(records: list) -> dict:
 
     costs = [r['cost_usd'] for r in valid if r['cost_usd'] is not None]
     tokens = [r['tokens']['total'] for r in valid if r.get('tokens')]
-    seconds = [r['duration_s'] for r in valid if r.get('duration_s')]
+    # Wall time, from start to exit. The transcript's own duration covers only the last turn, which
+    # is a few seconds when subagents run in the background.
+    seconds = [r['wall_s'] for r in valid if r.get('wall_s')]
     summary['usd_per_run'] = round(sum(costs) / len(costs), 3) if costs else None
     summary['tokens_per_run'] = round(sum(tokens) / len(tokens)) if tokens else None
-    summary['seconds_per_run'] = round(sum(seconds) / len(seconds), 1) if seconds else None
+    summary['wall_seconds_per_run'] = round(sum(seconds) / len(seconds), 1) if seconds else None
     summary['agent_usd_total'] = round(sum(r['cost_usd'] or 0 for r in records), 2)
     return summary
 
@@ -162,7 +164,7 @@ def fmt(value, kind: str) -> str:
 def judge(key: str, better: str, kind: str, old, new) -> str:
     if old is None or new is None or old == new:
         return 'same'
-    if key in ('usd_per_run', 'tokens_per_run', 'seconds_per_run') and old and abs(new - old) / old < COST_NOISE:
+    if key in ('usd_per_run', 'tokens_per_run', 'wall_seconds_per_run') and old and abs(new - old) / old < COST_NOISE:
         return 'same (within noise)'
     improved = new > old if better == 'up' else new < old
     return 'better' if improved else 'worse'
@@ -233,6 +235,18 @@ def compare(old: dict, new: dict) -> str:
         lines.append(f'Side by side, blind (each change against the baseline\'s on the same task): '
                      f'{new_name} better in {pairs["better"]}, worse in {pairs["worse"]}, the same in '
                      f'{pairs["same"]}, no answer in {pairs["unanswered"]}.')
+        by_task = {}
+        for pair in new.get('side_by_side_pairs') or []:
+            by_task.setdefault(pair['task'], []).append(pair['verdict'] or 'no answer')
+        if by_task:
+            lines.append('')
+            lines.append('| Task | Side by side, per run |')
+            lines.append('|---|---|')
+            for task, verdicts in sorted(by_task.items()):
+                lines.append(f'| {task} | {", ".join(verdicts)} |')
+            lines.append('')
+            lines.append('Each verdict, with the grader\'s reason, is in the results file '
+                         '(`side_by_side_pairs`).')
         lines.append('')
     lines.append(f'**Overall (advice only; the owner decides):** {overall}')
     if warnings:

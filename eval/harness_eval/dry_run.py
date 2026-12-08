@@ -289,9 +289,9 @@ def check_pipeline(records: list, tasks: list, arm: dict, model: str, agent_name
         (folder / 'agent.diff').write_text(f'diff from {name}')
         twins.append(dict(records[0], arm=name, run=1))
     pairs = side_by_side_pairs(twins, tasks, [{'name': 'base'}, {'name': 'new'}], pairs_dir)
-    verdicts, _ = grade.compare_pairs(pairs, 'stub', root, stub=True)
+    verdicts, reasons, _ = grade.compare_pairs(pairs, 'stub', root, stub=True)
     checks.check(len(pairs) == 1 and set(pairs[0]['diffs'].values()) == {'diff from base', 'diff from new'}
-                 and list(verdicts.values())[0] in ('new', 'baseline'),
+                 and list(verdicts.values())[0] in ('new', 'baseline') and list(reasons) == list(verdicts),
                  'side-by-side pairing reads both changes and maps the random ids back')
 
 

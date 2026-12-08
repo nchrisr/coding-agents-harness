@@ -65,7 +65,8 @@ that goes in; keep the losing variations and why they lost in the finding.
 **Side by side, without a key.** Hidden tests judge correctness, but not whether the work is plain,
 well tested and free of extra moves. So in a side-by-side run, each change is also shown to the grader
 next to the baseline's change on the same task, under random ids, in a random order, and it says which
-is better and why. The comparison reports the wins, losses and ties (`--no-side-by-side` skips it).
+is better and why. The comparison reports the wins, losses and ties, and each task's verdicts; the
+results file keeps every verdict with the grader's reason (`--no-side-by-side` skips it).
 
 Useful options: `--tasks review security` (ids or kinds), `--runs 3`, `--model`, `--jobs 2`,
 `--max-usd-total 60` (no new run starts once this much is spent; runs already going finish, each
