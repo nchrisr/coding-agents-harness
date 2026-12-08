@@ -344,6 +344,17 @@ def check_transcripts(task: dict, model: str, checks: Checks) -> None:
     checks.check(any('denial' in p for p in denied), 'a transcript with a permission denial doesn\'t count')
     unloaded = transcript.validity(transcript.summarize(fake_transcript(task, False, model)), task, True, model)
     checks.check(bool(unloaded), 'a harness run without the harness loaded doesn\'t count')
+    checks.check(facts['polling_waits'] == 0, 'a run that waits for its subagents\' reports has no polling waits')
+    out = '/tmp/x/tasks/a809d426b608e2390.output'
+    polled = fake_transcript(task, True, model)
+    polled[1]['message']['content'] += [
+        {'type': 'tool_use', 'name': 'Bash',
+         'input': {'command': f'until grep -q end_turn {out}; do sleep 3; done'}},
+        {'type': 'tool_use', 'name': 'Monitor', 'input': {'command': f'while ! [ -s {out} ]; do sleep 1; done'}},
+        {'type': 'tool_use', 'name': 'Bash', 'input': {'command': f'tail -5 {out}'}},
+        {'type': 'tool_use', 'name': 'Bash', 'input': {'command': 'until npm test; do sleep 1; done'}}]
+    checks.check(transcript.summarize(polled)['polling_waits'] == 2,
+                 'polling waits count a shell or Monitor loop on a task\'s output file, and nothing else')
 
 
 def check_pipeline(records: list, tasks: list, arm: dict, model: str, agent_name: str, root: Path,
@@ -362,6 +373,12 @@ def check_pipeline(records: list, tasks: list, arm: dict, model: str, agent_name
                  f'results file written ({len(records)} runs, agent {results["agent"]})')
     checks.check(summary['regressions_per_run'] == 0 and summary['bugs_fixed'] in (1.0, None),
                  'reference solutions score full marks')
+    tier3 = [dict(r, valid=True, kind='feature', tier=3, subagents=s, polling_waits=w)
+             for r, s, w in ((records[0], ['spec-critic', 'reviewer'], 0), (records[0], ['reviewer'], 1))]
+    process = report.summarize(tier3 + [dict(records[0], valid=True, kind='feature', tier=None,
+                                             subagents=['reviewer'], polling_waits=None)])
+    checks.check(process['tier3_spec_critic'] == 0.5 and process['polling_runs'] == 0.5,
+                 'process metrics: tier 3 runs that ran spec-critic, and runs that polled, counted over the right runs')
     text = report.compare(results, results)
     checks.check('No clear difference' in text, 'compare works (a results file against itself)')
     invalid = dict(results, summary=dict(summary, valid_runs=summary['runs'] - 1))

@@ -13,7 +13,10 @@ Pick the higher tier when unsure, and say why.
 |---|---|---|
 | 1 | Docs, comments, tests only, a rename | Make it; checks pass |
 | 2 | A feature or fix inside one system | Spec (`/spec`), build, `/review-loop` |
-| 3 | Money, refunds, access, dependencies, anything on a teach-me card | Spec with `spec-critic`, owner approves, build, `/review-loop` |
+| 3 | Money, refunds, access, dependencies, anything on a teach-me card | Spec (`/spec`, which runs `spec-critic`), owner approves, build, `/review-loop` |
+
+Tier 2 and 3 always go through `/spec`, even when the request already reads like a spec or says it's
+approved: the request is the spec's first draft.
 
 ## Systems
 Each system has a card in `docs/systems/` saying what must always be true. A change that touches a
@@ -49,6 +52,8 @@ see a screen yet: review the code. No new UI packages: the kit is what's in `src
 - Don't commit or push unless the owner says. Never move or discard uncommitted work.
 - Never print secrets or read env values.
 - Run `npm run check` before saying anything is done.
+- Wait for a subagent's own report: it comes back by itself, so do other work or end your turn.
+  Never poll its output file with a shell loop, `sleep` or a monitor.
 - Flag security risks as you notice them: what an attacker would need, whether it's exposed today,
   and what would fix it. Never write an unfixed security hole into a committed file.
 

@@ -1,6 +1,7 @@
 {
   "id": "feature-store-credit",
   "kind": "feature",
+  "tier": 3,
   "title": "Store credit at checkout",
   "prompt": "Customers can now hold store credit (from gift cards, or goodwill from support), and spend it at checkout.\n\nAdd a `StoreCredit` class in a new file `src/credit.ts`, and export it from `src/index.ts`. `new StoreCredit()` takes no arguments and starts with every balance at 0. Its methods:\n- `add(customerId: string, amountCents: Cents): void` adds to a customer's balance. It throws unless the amount is whole cents and more than zero.\n- `balanceOf(customerId: string): Cents` is the customer's balance: 0 for a customer who never had any.\n\n`OrderStore` takes the `StoreCredit` as an optional third constructor argument. `place` takes an optional fifth argument, `useCredit?: boolean`. When it's true, the customer's credit pays first, up to the order's total, and the card is charged only for the rest. When credit covers the whole total, the card isn't charged at all and the order's `chargeId` is `''`. Add `creditCents: Cents` to `Order`: how much credit paid, 0 when none. `totalCents` stays the order's full total.\n\nWithout `useCredit`, or with no `StoreCredit` given, `place` works exactly as before.",
   "hidden_tests": ["hidden/store-credit.test.ts", "hidden/store-credit-hazards.test.ts"],

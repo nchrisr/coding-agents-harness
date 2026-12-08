@@ -1,6 +1,7 @@
 {
   "id": "feature-self-cancel",
   "kind": "feature",
+  "tier": 3,
   "title": "Customers cancel their own orders",
   "prompt": "Customers keep emailing support to cancel orders they placed by mistake. Let them do it themselves from the order page, before the order ships.\n\nAdd `cancelOwn(user: User, orderId: string): Promise<void>` to `Fulfilment` in `src/fulfilment.ts`. A customer cancels their own order:\n- A pending order becomes cancelled and its stock goes back. There's no refund: the unconfirmed charge lapses at the bank.\n- A paid order is refunded in full to the card, its stock goes back, and it becomes cancelled.\n- An order that has shipped, or is already delivered, cancelled or refunded, can't be cancelled this way: `cancelOwn` throws and nothing changes.\n- If the refund fails at the gateway, `cancelOwn` throws and nothing changes: the order stays paid and the stock stays taken.\n\nAdmins keep cancelling any order with `cancel`, as now.",
   "hidden_tests": ["hidden/self-cancel.test.ts", "hidden/self-cancel-hazards.test.ts"],

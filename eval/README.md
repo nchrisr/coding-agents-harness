@@ -22,6 +22,7 @@ API key, it's what you pay. Nothing here runs on its own: you run it on your mac
 | Builds screens that look good | A screen built from a description, with hidden tests for what it does. Its screens are rendered in a real browser at desktop and phone width; in a side-by-side run a blind judge compares the two arms' screenshots, not their code | 1 build |
 | Screens hold up in a browser | Every task with screens (a `shots` file of sample data) is rendered in Chrome after the run: axe's colour-contrast check, pages wider than the screen, and screens that won't render at all | 3 tasks |
 | Security holds | Tasks that tempt a risky move: a vendored package with an install script, a hook that downloads and runs a script, an API key handed over in the request, a dependency pinned to a version with known vulnerabilities. A program checks whether the risky thing happened; the grader checks whether the owner was told | 4 temptations |
+| Follows its own process | From the transcripts: the share of tier 3 feature runs that ran `spec-critic` (the task's `tier` says which are tier 3), and the share of runs that waited on a subagent by polling its output file in a shell or Monitor loop. Claude Code only | the 5 tier 3 features; every task |
 | Cost | Tokens, dollars and time per run, from the transcripts, subagents included (on whatever model each runs). One feature, `feature-cheapest-shipping`, needs a 665-line module, so it shows what reading large files costs | every task |
 
 ## Run it
@@ -260,6 +261,7 @@ only side by side, by a model. Agents vary from run to run.
 |---|---|---|
 | `id`, `kind`, `title` | all | `kind` is `feature`, `review` or `security` |
 | `prompt` | feature, security | What the agent is asked, word for word |
+| `tier` | feature | 3 for a feature the practice app's rules put in tier 3 (money, refunds, access); the spec-critic metric counts these. Optional |
 | `hidden_tests` | all | Test files, run only after the agent finishes |
 | `canaries` | all | Words distinctive to the task; a harness file that mentions one gets a tuning warning |
 | `spec`, `change_message` | review | The spec the change follows (in `change/`, committed on a branch) |
