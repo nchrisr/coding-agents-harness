@@ -11,6 +11,11 @@ Each upgrade reads the entries after the version a project was set up from.
   loop, `sleep`, a monitor or a timed wakeup (`rules/working-rules.md`, `/review-loop` step 2,
   `/spec` step 5). In 6 of 163 saved harness runs, such a loop waited on a string that never
   appeared. It ran on after the report was written and added up to 13 minutes to a run.
+- The comparison counts two process checks from the transcripts. One is the share of tier 3 feature
+  runs that ran `spec-critic`: a task's new `tier` field marks the five tier 3 features. The other
+  is the share of runs that waited on a subagent by polling its output file in a shell or Monitor
+  loop. On the saved transcripts it finds the same 6 of 163 runs as the scan above. Claude Code
+  runs only.
 - Projects: take the tier 3 row and the line under it into your `AGENTS.md`, the new working rule,
   and the updated `/spec` and `/review-loop`.
 

@@ -19,6 +19,8 @@ METRICS = [
     ('contrast_per_run', 'Screens: contrast problems per run (in a browser)', 'down', 'num'),
     ('overflow_runs', 'Screens: runs with a page wider than the screen', 'down', 'pct'),
     ('shots_broken', 'Screens: runs whose screens wouldn\'t render', 'down', 'pct'),
+    ('tier3_spec_critic', 'Tier 3 features: runs that ran spec-critic', 'up', 'pct'),
+    ('polling_runs', 'Runs that polled a subagent\'s output file in a loop', 'down', 'pct'),
     ('usd_per_run', 'Cost per run ($)', 'down', 'usd'),
     ('tokens_per_run', 'Tokens per run', 'down', 'tokens'),
     ('wall_seconds_per_run', 'Time per run (s, wall clock)', 'down', 'num'),
@@ -132,6 +134,14 @@ def summarize(records: list) -> dict:
                                    if rendered else None)
     summary['overflow_runs'] = ratio(sum(1 for r in rendered if r['shots']['overflow_pages']), len(rendered))
     summary['shots_broken'] = ratio(len(shot_runs) - len(rendered), len(shot_runs))
+
+    # Process checks. Tier 3 comes from the task (`tier` in task.json). Polling is counted only where
+    # the transcript reader looks for it (Claude Code); other agents give None.
+    tier3 = [r for r in valid if r['kind'] == 'feature' and r.get('tier') == 3]
+    summary['tier3_spec_critic'] = ratio(sum(1 for r in tier3 if 'spec-critic' in (r.get('subagents') or [])),
+                                         len(tier3))
+    scanned = [r for r in valid if r.get('polling_waits') is not None]
+    summary['polling_runs'] = ratio(sum(1 for r in scanned if r['polling_waits'] > 0), len(scanned))
 
     costs = [r['cost_usd'] for r in valid if r['cost_usd'] is not None]
     tokens = [r['tokens']['total'] for r in valid if r.get('tokens')]
