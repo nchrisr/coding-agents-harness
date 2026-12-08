@@ -2,6 +2,16 @@
 
 Each upgrade reads the entries after the version a project was set up from.
 
+## 0.9.22 — 2026-12-08
+- The harness is now called Simingi, and its repository moved from `nchrisr/coding-agents-harness`
+  to `nchrisr/simingi`. GitHub forwards the old address. The README has a new title and a
+  first-person intro: an opinionated setup, with each claim backed by an eval write-up. Claude
+  Code, Codex and Gemini CLI are supported; Freehand is tested in the eval only. The Quick start
+  clone path, the example `source` file and the security-report link use the new name.
+- Projects: only the name and links change. Your locked `~/.config/coding-agents-harness/` folder
+  and trust rule stay as they are. If your `source` file names the old URL, it keeps working; change
+  it to `https://github.com/nchrisr/simingi.git` the next time you open the glass case.
+
 ## 0.9.21 — 2026-12-08
 - Tier 2 and 3 always go through `/spec`, even when the request already reads like a spec or says
   it's approved: the request is the spec's first draft. `/spec` says the same, and that approving
