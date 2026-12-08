@@ -16,6 +16,10 @@ Each upgrade reads the entries after the version a project was set up from.
   is the share of runs that waited on a subagent by polling its output file in a shell or Monitor
   loop. On the saved transcripts it finds the same 6 of 163 runs as the scan above. Claude Code
   runs only.
+- Measured against 0.9.20 on the two new tier 3 features, 12 runs
+  (`eval/results/tier3-spec-and-waits-2026-12-08.md`). Runs that ran `spec-critic` went from 67%
+  to 100%, and runs that polled went from 33% to 0%. Hidden tests stayed at 100%. Cost rose from
+  $0.78 to $0.90 a run, because every run now does the full process. Side by side, 3–3.
 - Projects: take the tier 3 row and the line under it into your `AGENTS.md`, the new working rule,
   and the updated `/spec` and `/review-loop`.
 
