@@ -2,6 +2,21 @@
 
 Each upgrade reads the entries after the version a project was set up from.
 
+## 0.9.19 — 2026-12-08
+- Freehand adapter: `--agent freehand` runs Microsoft's Freehand (v0.1.3) in a Docker sandbox, with
+  the same tasks and scoring as Claude Code and Codex. The adapter
+  (`eval/harness_eval/freehand_agent.py`, `freehand_transcript.py`) marks each workspace trusted so
+  AGENTS.md loads, polls the session for the dollar cap, and proves the run by a canary line in the
+  model's input, not a config flag. The sandbox (`eval/sandbox/`) runs as a non-root user with all
+  capabilities dropped. The runner refuses `--agent freehand` outside the container.
+- Eval scoring no longer requires the agent CLI on the PATH: `scoring_env` uses its own program list.
+  This lets Freehand runs score inside a container that has `freehand` but not `claude`.
+- Playwright browser path works on Linux (was macOS-only), so screenshots render in the container.
+- First Freehand results: `eval/results/freehand-2026-12-08.md`. On 5 tasks (review and security),
+  the harness helped Freehand as much as Claude Code (security 50% → 100% for both). Freehand used
+  fewer tokens at about a third of the cost ($0.11 vs $0.30/run, excluding a Claude Code runaway now
+  blocked on develop). See the results file. No change for projects.
+
 ## 0.9.18 — 2026-12-08
 - The fixer marks a finding Fixed only with a test that fails because of it; a typecheck or lint
   result doesn't count. A finding that a test or doc is missing is still fixed by adding it. The
