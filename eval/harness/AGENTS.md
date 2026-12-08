@@ -56,7 +56,8 @@ see a screen yet: review the code. No new UI packages: the kit is what's in `src
 Google TypeScript style, with these overrides:
 - Plain code over clever syntax: a `for` loop instead of a chain of `filter`/`map`/`reduce`. No
   nested ternaries.
-- Unknown is explicit: `null`, never a plausible default.
+- Unknown is explicit: `null`, never a plausible default. An optional parameter that defaults to
+  `null` meets this rule: the default is the explicit unknown.
 - Named exports only. No `any`; no `as` casts or `!` assertions to hide an `undefined`.
 - Comments say why, in the present tense.
 
