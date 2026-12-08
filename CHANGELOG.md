@@ -2,6 +2,12 @@
 
 Each upgrade reads the entries after the version a project was set up from.
 
+## 0.9.16 — 2026-12-07
+- Eval runs can't schedule a later turn: `ScheduleWakeup` and the Cron tools are blocked in every
+  arm, as the web tools are. In the state-map test, one run waiting on a slow subagent set a wakeup
+  whose prompt restarted the review loop, ran it six times and hit the time limit. No change for
+  projects.
+
 ## 0.9.15 — 2026-12-07
 - The evaluation can measure state and timing now. The practice app gets an order lifecycle
   (`src/fulfilment.ts`: pending, paid, shipped, delivered, cancelled, refunded, with the allowed
