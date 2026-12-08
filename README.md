@@ -165,6 +165,16 @@ python3 eval/run.py run --compare-to origin/develop  # this branch's harness aga
 `eval/README.md` says what it measures and how to read it. The numbers advise; the owner still
 reviews and merges.
 
+## Results
+
+Each harness change that might help agents is tested with the evaluation before it merges. Results:
+
+| Change tested | Date | Runs | Bugs fixed (without / with) | Cost a run (without / with) | Verdict |
+|---|---|---|---|---|---|
+| State-machine map in the review loop (`/state-map`) | 2026-12-07 | 36 | 100% / 100% | $0.41 / $0.62 | Not adopted: no extra catches, more cost |
+
+Details, caveats and per-task numbers: [`eval/results/state-map-2026-12-07.md`](eval/results/state-map-2026-12-07.md).
+
 ## Quick start
 
 1. **Clone this repo's `main` branch** anywhere on your machine:

@@ -12,7 +12,11 @@ Each upgrade reads the entries after the version a project was set up from.
   refunded or cancelled order; decoy: updates that don't apply are rightly ignored without an error)
   and `review-courier-pickup` (ship awaits the courier without claiming the order, so a cancel
   slips in between). The eval's state-and-timing card owns the new file. A full comparison is now 68
-  runs. No change for projects.
+  runs.
+- First use of them: a state-machine map recipe (`/state-map` in the review loop) was tested against
+  this version and not adopted. Both arms fixed every planted bug, and the map cost 26 to 51% more a
+  run. The report is in `eval/results/state-map-2026-12-07.md`; the README has a new Results section
+  that links to it. No change for projects.
 
 ## 0.9.14 — 2026-12-07
 - The UI reviewer no longer questions a look the spec asks for, not even as a note, unless it breaks
