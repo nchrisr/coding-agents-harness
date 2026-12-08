@@ -23,7 +23,8 @@ These win over the base guide.
      to one or two steps; past that, use a loop unless it's on a measured hot path.
    - No nested ternaries. `if`/`else` for any choice between actions.
 2. **Unknown is explicit.** Model "unknown" as `None`/`null`/`Option` and make callers handle it.
-   Never a plausible default in its place.
+   Never a plausible default in its place. An optional parameter that defaults to `None`/`null` meets
+   this rule: the default is the explicit unknown.
 3. **Name for how data is got:** `fetch…` reads a database or service, `load…` assembles from
    `fetch…` calls, `get…` reads what's already in hand.
 4. **Comments say why, in the present tense.** History goes in commit messages and docs.

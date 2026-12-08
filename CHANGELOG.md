@@ -2,6 +2,19 @@
 
 Each upgrade reads the entries after the version a project was set up from.
 
+## 0.9.18 — 2026-12-08
+- The fixer marks a finding Fixed only with a test that fails because of it; a typecheck or lint
+  result doesn't count. A finding that a test or doc is missing is still fixed by adding it. The
+  fixer now flags to the owner, instead of fixing, any finding that needs a parameter of a function
+  already on the base branch changed (including dropping a default), or a test already there
+  edited to keep passing. In the eval, on `review-staff-discount`, both harness runs made an
+  optional `buyer = null` parameter required on a low finding and broke two callers outside the diff.
+- `rules/style.md` #2 (unknown is explicit) now says an optional parameter that defaults to
+  `None`/`null` meets the rule. Reviewers had read the rule as forbidding that default. The eval's
+  practice app (`eval/harness/AGENTS.md`) says the same.
+- Projects: take the new `.claude/agents/fixer.md` from `templates/agents/fixer.md`, and the
+  added line for rule 2 in your style rules.
+
 ## 0.9.17 — 2026-12-07
 - The eval keeps every side-by-side verdict, with the grader's reason, in each results file
   (`side_by_side_pairs`), and the comparison shows them per task. Before, only the totals were kept.
