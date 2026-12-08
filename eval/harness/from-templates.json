@@ -11,6 +11,8 @@
     {"template": "templates/agents/spec-critic.md", "dest": ".claude/agents/spec-critic.md",
      "replace": [["<one sentence about the project>", "{project}"]]},
     {"template": "templates/agents/large-reader.md", "dest": ".claude/agents/large-reader.md", "replace": []},
+    {"template": "templates/agents/ui-reviewer.md", "dest": ".claude/agents/ui-reviewer.md", "replace": []},
+    {"template": "templates/design-standard.md", "dest": "docs/design/standard.md", "replace": []},
     {"template": "templates/commands/review-loop.md", "dest": ".claude/commands/review-loop.md", "replace": []},
     {"template": "templates/commands/spec.md", "dest": ".claude/commands/spec.md", "replace": []},
     {"template": "templates/hooks/check-on-stop.sh", "dest": ".claude/hooks/check-on-stop.sh", "mode": "755",

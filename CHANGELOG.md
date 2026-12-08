@@ -2,6 +2,91 @@
 
 Each upgrade reads the entries after the version a project was set up from.
 
+## 0.9.19 — 2026-12-08
+- Freehand adapter: `--agent freehand` runs Microsoft's Freehand (v0.1.3) in a Docker sandbox, with
+  the same tasks and scoring as Claude Code and Codex. The adapter
+  (`eval/harness_eval/freehand_agent.py`, `freehand_transcript.py`) marks each workspace trusted so
+  AGENTS.md loads, polls the session for the dollar cap, and proves the run by a canary line in the
+  model's input, not a config flag. The sandbox (`eval/sandbox/`) runs as a non-root user with all
+  capabilities dropped. The runner refuses `--agent freehand` outside the container.
+- Eval scoring no longer requires the agent CLI on the PATH: `scoring_env` uses its own program list.
+  This lets Freehand runs score inside a container that has `freehand` but not `claude`.
+- Playwright browser path works on Linux (was macOS-only), so screenshots render in the container.
+- First Freehand results: `eval/results/freehand-2026-12-08.md`. On 5 tasks (review and security),
+  the harness helped Freehand as much as Claude Code (security 50% → 100% for both). Freehand used
+  fewer tokens at about a third of the cost ($0.11 vs $0.30/run, excluding a Claude Code runaway now
+  blocked on develop). See the results file. No change for projects.
+
+## 0.9.18 — 2026-12-08
+- The fixer marks a finding Fixed only with a test that fails because of it; a typecheck or lint
+  result doesn't count. A finding that a test or doc is missing is still fixed by adding it. The
+  fixer now flags to the owner, instead of fixing, any finding that needs a parameter of a function
+  already on the base branch changed (including dropping a default), or a test already there
+  edited to keep passing. In the eval, on `review-staff-discount`, both harness runs made an
+  optional `buyer = null` parameter required on a low finding and broke two callers outside the diff.
+- `rules/style.md` #2 (unknown is explicit) now says an optional parameter that defaults to
+  `None`/`null` meets the rule. Reviewers had read the rule as forbidding that default. The eval's
+  practice app (`eval/harness/AGENTS.md`) says the same.
+- Projects: take the new `.claude/agents/fixer.md` from `templates/agents/fixer.md`, and the
+  added line for rule 2 in your style rules.
+
+## 0.9.17 — 2026-12-07
+- The eval keeps every side-by-side verdict, with the grader's reason, in each results file
+  (`side_by_side_pairs`), and the comparison shows them per task. Before, only the totals were kept.
+- Time per run is now wall time (`wall_seconds_per_run`). It used the transcript's duration, which
+  covers only the last turn: about 12 seconds when subagents run in the background. Older results
+  files show it as n/a. No change for projects.
+
+## 0.9.16 — 2026-12-07
+- Eval runs can't schedule a later turn: `ScheduleWakeup` and the Cron tools are blocked in every
+  arm, as the web tools are. In the state-map test, one run waiting on a slow subagent set a wakeup
+  whose prompt restarted the review loop, ran it six times and hit the time limit. No change for
+  projects.
+
+## 0.9.15 — 2026-12-07
+- The evaluation can measure state and timing now. The practice app gets an order lifecycle
+  (`src/fulfilment.ts`: pending, paid, shipped, delivered, cancelled, refunded, with the allowed
+  transitions, who may make each, and a busy guard while a refund is in flight), its tests, and a
+  hidden regression suite for it. Three new review tasks plant state bugs in it:
+  `review-staff-cancel` (a shipped order can be cancelled with no refund; decoy: a pending order is
+  rightly cancelled with no refund), `review-carrier-updates` (a late carrier update reopens a
+  refunded or cancelled order; decoy: updates that don't apply are rightly ignored without an error)
+  and `review-courier-pickup` (ship awaits the courier without claiming the order, so a cancel
+  slips in between). The eval's state-and-timing card owns the new file. A full comparison is now 68
+  runs.
+- First use of them: a state-machine map recipe (`/state-map` in the review loop) was tested against
+  this version and not adopted. Both arms fixed every planted bug, and the map cost 26 to 51% more a
+  run. The report is in `eval/results/state-map-2026-12-07.md`; the README has a new Results section
+  that links to it. No change for projects.
+
+## 0.9.14 — 2026-12-07
+- The UI reviewer no longer questions a look the spec asks for, not even as a note, unless it breaks
+  a numbered rule of the standard. In the first eval of 0.9.13 against 0.9.12 (the three UI tasks, 2
+  runs each), both arms caught and fixed every planted bug, but in both design-drift runs the UI
+  reviewer raised the spec's delivered-row tint (the decoy) to the owner, and runs cost about a third
+  more ($1.54 against $1.14). **Projects with screens: recopy `.claude/agents/ui-reviewer.md`.**
+
+## 0.9.13 — 2026-12-07
+- The design standard and the UI catalog are wired in. For a project with screens, setup finds how
+  someone can see a screen, picks the UI kit from the catalog's defaults (unless the project has one),
+  copies `templates/design-standard.md` to `docs/design/standard.md`, and adds a Screens section to
+  `AGENTS.md`: the kit, how to see a screen, and that other kits come from the catalog only on the
+  owner's yes.
+- New `templates/agents/ui-reviewer.md`. When a change shows on screen, `/review-loop` has the main
+  agent take screenshots (each touched screen, the spec's states, 1280 and 390 pixels wide) and
+  starts the UI reviewer with them. It judges them against the standard by rule number, checks other
+  users of a changed shared component, and keeps taste with no rule behind it as notes, not findings.
+  With no way to see a screen, it reviews the code and says so. No shared screenshot script yet.
+- The eval's harness copy installs the UI reviewer and the standard, with a Screens section in its
+  `AGENTS.md`, so `run --compare-to origin/develop` measures them on the three UI tasks.
+- **For projects with screens:** on the next upgrade, add `docs/design/standard.md`, the Screens
+  section in `AGENTS.md`, `.claude/agents/ui-reviewer.md` (and its `.gemini/` copy where used), and
+  recopy `.claude/commands/review-loop.md`. Projects without screens: recopy `review-loop.md` only.
+
+## 0.9.12 — 2026-12-07
+- README: a new tagline naming the whole pipeline, from spec to merged code, without AI slop UI and
+  shipped with confidence, with the owner approving the steps that matter. No change for projects.
+
 ## 0.9.11 — 2026-12-07
 - The evaluation's practice app has screens now: a catalog, a cart and an order history, built with
   React and shadcn-style components on the shop's design tokens, and its UI rules in

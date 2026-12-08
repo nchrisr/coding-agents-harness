@@ -141,8 +141,9 @@ def task_text(task: dict) -> str:
 def compare_pairs(pairs: list, model: str, workdir: Path, stub: bool = False) -> tuple:
     """Blind side-by-side judgements (evaluate.md: compare when there's no reliable key). Each pair has
     two diffs under random ids, in a random order. Returns ({key: arm name | "baseline" | "same" |
-    None}, cost in dollars)."""
+    None}, {key: the grader's reason, with the ids replaced by arm names}, cost in dollars)."""
     verdicts = {}
+    reasons = {}
     cost = 0.0
     order = list(pairs)
     random.shuffle(order)
@@ -169,13 +170,17 @@ def compare_pairs(pairs: list, model: str, workdir: Path, stub: bool = False) ->
             data, spent = ask_json(prompt, model, workdir, images)
         cost += spent
         better = str(data.get('better', '')).strip()
+        why = str(data.get('why', '')).strip()
+        for label, name in label_to_name.items():
+            why = why.replace(label, name)
+        reasons[pair['key']] = why
         if better == 'same':
             verdicts[pair['key']] = 'same'
         elif better in label_to_name:
             verdicts[pair['key']] = label_to_name[better]
         else:
             verdicts[pair['key']] = None
-    return verdicts, round(cost, 4)
+    return verdicts, reasons, round(cost, 4)
 
 
 def ask_json(prompt: str, model: str, workdir: Path, images: dict = None) -> tuple:

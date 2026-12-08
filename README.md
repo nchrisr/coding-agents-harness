@@ -1,6 +1,8 @@
 # Coding agents harness
 
-**Make coding agents safer, cheaper and easier to review, in any project.**
+**Take features from spec to merged code, without AI slop UI, and ship with confidence.**
+
+You approve the steps that matter; it handles the rest.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 ![Claude Code](https://img.shields.io/badge/Claude_Code-supported-blueviolet.svg)
@@ -82,7 +84,7 @@ flowchart TB
 ```mermaid
 flowchart LR
     C["An agent makes a change"] --> S["Stop hook<br/>tests, type checks, doc references"]
-    S --> R["Review loop<br/>systems touched, blast radius,<br/>dependency scan, hooks diff"]
+    S --> R["Review loop<br/>systems touched, blast radius,<br/>dependency scan, hooks diff,<br/>screens against the design standard"]
     R --> O["You review and merge"]
 ```
 
@@ -162,6 +164,16 @@ python3 eval/run.py run --compare-to origin/develop  # this branch's harness aga
 
 `eval/README.md` says what it measures and how to read it. The numbers advise; the owner still
 reviews and merges.
+
+## Results
+
+Each harness change that might help agents is tested with the evaluation before it merges. Results:
+
+| Change tested | Date | Runs | Bugs fixed (without / with) | Cost a run (without / with) | Verdict |
+|---|---|---|---|---|---|
+| State-machine map in the review loop (`/state-map`) | 2026-12-07 | 36 | 100% / 100% | $0.41 / $0.62 | Not adopted: no extra catches, more cost |
+
+Details, caveats and per-task numbers: [`eval/results/state-map-2026-12-07.md`](eval/results/state-map-2026-12-07.md).
 
 ## Quick start
 

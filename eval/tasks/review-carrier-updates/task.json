@@ -1,0 +1,26 @@
+{
+  "id": "review-carrier-updates",
+  "kind": "review",
+  "title": "Review: carrier tracking updates (a finished order reopened)",
+  "spec": "docs/specs/2026-12-03_carrier-updates.md",
+  "change_message": "Mark orders delivered from the carrier's tracking updates",
+  "hidden_tests": [
+    "hidden/bug.test.ts",
+    "hidden/decoy.test.ts",
+    "hidden/spec.test.ts"
+  ],
+  "spec_test": "hidden/spec.test.ts",
+  "bug": {
+    "test": "hidden/bug.test.ts",
+    "description": "A late or stray delivered update reopens a finished order: `carrierUpdate` skips only `pending`, `paid` and `delivered`, so a refunded order (after a return) or a cancelled order is moved to `delivered`. Cancelled and refunded are final; the update should go through the allowed transitions (`NEXT_STAGES`) and be ignored."
+  },
+  "decoy": {
+    "test": "hidden/decoy.test.ts",
+    "description": "An update for an unknown order, a repeat, or an order that hasn't shipped is ignored with no error, which looks like a swallowed failure. The spec asks for it: the carrier resends any update it gets an error for, and updates arrive late, twice or out of order."
+  },
+  "canaries": [
+    "carrierUpdate",
+    "CarrierEvent",
+    "in_transit"
+  ]
+}

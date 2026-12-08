@@ -5,6 +5,7 @@ involvement: keep-me-posted
 owns:
   - 'src/orders.ts'
   - 'src/payments.ts'
+  - 'src/fulfilment.ts'
 watch:
   - '\bset(Timeout|Interval)\('
   - 'new (Mutex|Semaphore)\b|\.acquire\('

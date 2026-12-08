@@ -17,11 +17,12 @@ each finding's `[card]` tag, if any.
 
 ## For each finding, in order
 
-1. **Check it.** Trace it through the code. Where you can, write a test that fails because of it. A
-   finding you can show with a failing test is real.
+1. **Check it.** Trace it through the code, and write a test that fails because of it. A finding you
+   can show with a failing test is real. A typecheck or lint result is not that test.
 2. **Decide**, in one of three ways:
-   - **Fixed:** it's real and yours to fix. Make the smallest change that fixes it, keep the failing test
-     and make it pass. Follow `AGENTS.md`.
+   - **Fixed:** it's real, yours to fix, and you have a test that fails because of it. Make the
+     smallest change that fixes it, keep the failing test and make it pass. Follow `AGENTS.md`. Only a
+     finding that a test or a doc is missing or wrong is fixed without one: the fix is that test or doc.
    - **Rejected:** it isn't real, or the code already handles it. Give the reason in one or two
      sentences, pointing at the file and line that shows it.
    - **Flagged:** it's the owner's call. Change nothing. Flag it when it:
@@ -29,7 +30,11 @@ each finding's `[card]` tag, if any.
      - needs a judgement call on anything in the tier 3 list in `AGENTS.md` or a teach-me card (what
        should happen there isn't settled by the spec or the card's invariants)
      - needs a migration
-     - can be neither confirmed nor ruled out
+     - can be neither confirmed nor ruled out, including any finding about what the code does that
+       no test you can write fails on
+     - needs the parameters of a function that's on the base branch changed (added, removed,
+       reordered, or a default dropped): callers outside the diff may break
+     - needs a test that's on the base branch edited so that it still passes
 
      A bug on a teach-me card that breaks one of the card's invariants, and that you've proven with a
      failing test, is **fixed**, not flagged: the invariant already says what's right. Mark it

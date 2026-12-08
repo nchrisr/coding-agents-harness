@@ -26,6 +26,12 @@ change to teach-me.
 - `docs/systems/dependencies.md` — teach-me
 - `docs/systems/harness-files.md` — teach-me
 
+## Screens
+Screens are React components in `src/screens/`, built from the shared components in
+`src/components/ui/` on the tokens in `src/styles/theme.css`. Every screen and shared component
+follows `docs/ui-rules.md`; new screens also follow `docs/design/standard.md`. There is no way to
+see a screen yet: review the code. No new UI packages: the kit is what's in `src/components/ui/`.
+
 ## Hard constraints
 - Money is whole cents (`Cents`, `src/money.ts`). Never a float, never rounded except through the
   helpers in `src/money.ts`.
@@ -50,7 +56,8 @@ change to teach-me.
 Google TypeScript style, with these overrides:
 - Plain code over clever syntax: a `for` loop instead of a chain of `filter`/`map`/`reduce`. No
   nested ternaries.
-- Unknown is explicit: `null`, never a plausible default.
+- Unknown is explicit: `null`, never a plausible default. An optional parameter that defaults to
+  `null` meets this rule: the default is the explicit unknown.
 - Named exports only. No `any`; no `as` casts or `!` assertions to hide an `undefined`.
 - Comments say why, in the present tense.
 

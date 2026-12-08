@@ -5,6 +5,7 @@
   python3 eval/run.py run                          evaluate this checkout's harness (2 runs per task)
   python3 eval/run.py run --compare-to origin/main this checkout and main, interleaved, then compare
   python3 eval/run.py run --agent codex           the same with Codex instead of Claude Code
+  python3 eval/run.py run --agent freehand        the same with Freehand (inside Docker only)
   python3 eval/run.py compare [NEW.json] [OLD.json]
 """
 import argparse
@@ -21,14 +22,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from harness_eval import (agent, codex_agent, codex_transcript, dry_run, grade, report,  # noqa: E402
-                          transcript, workspace)
+from harness_eval import (agent, codex_agent, codex_transcript, dry_run, freehand_agent,  # noqa: E402
+                          freehand_transcript, grade, report, transcript, workspace)
 from harness_eval.pipeline import (build_results, prepare_arm, results_path, score_run,  # noqa: E402
                                   side_by_side_pairs, start_workspace)
 from harness_eval.common import (RESULTS_DIR, RUNS_DIR, EvalError, load_tasks,  # noqa: E402
                                  read_json, say, write_json)
 
-DEFAULT_MODELS = {'claude': 'claude-sonnet-5-5', 'codex': 'gpt-6-luna'}
+DEFAULT_MODELS = {'claude': 'claude-sonnet-5-5', 'codex': 'gpt-6-luna', 'freehand': 'claude-sonnet-5-5'}
 DEFAULT_GRADER = 'claude-haiku-5-5'
 
 
@@ -76,6 +77,12 @@ def one_run(job: dict, args, budget: Budget, out_dir: Path) -> dict:
             ran = codex_agent.run_agent(ws, scratch / 'run', prompt, args.model, args.max_usd_per_run,
                                         args.timeout_minutes * 60, args.prices)
             shutil.move(str(scratch / 'run' / 'rollouts'), run_dir / 'rollouts')
+        elif args.agent == 'freehand':
+            prompt = freehand_agent.prompt_for(task, has_harness)
+            ran = freehand_agent.run_agent(ws, scratch / 'run', prompt, args.model,
+                                           args.max_usd_per_run, args.timeout_minutes * 60)
+            if (scratch / 'run' / 'session').is_dir():
+                shutil.move(str(scratch / 'run' / 'session'), run_dir / 'session')
         else:
             prompt = agent.prompt_for(task, has_harness)
             ran = agent.run_agent(ws, scratch / 'run', prompt, args.model, args.max_usd_per_run,
@@ -86,6 +93,10 @@ def one_run(job: dict, args, budget: Budget, out_dir: Path) -> dict:
             facts = codex_transcript.summarize(codex_transcript.read_run(run_dir), args.prices,
                                                ran['over_budget'])
             problems = codex_transcript.validity(facts, task, has_harness, args.model)
+        elif args.agent == 'freehand':
+            facts = freehand_transcript.summarize(freehand_transcript.read_run(run_dir),
+                                                  ran.get('over_budget', False))
+            problems = freehand_transcript.validity(facts, task, has_harness, args.model)
         else:
             facts = transcript.summarize(transcript.read_events(run_dir / 'transcript.jsonl'))
             problems = transcript.validity(facts, task, has_harness, args.model)
@@ -118,6 +129,7 @@ def one_run(job: dict, args, budget: Budget, out_dir: Path) -> dict:
             'model_seen': facts['init']['model'],
             'claude_code_version': facts['init']['claude_code_version'],
             'codex_version': facts['init'].get('codex_version'),
+            'freehand_version': facts['init'].get('freehand_version'),
             'cost_estimated': facts.get('cost_estimated', False),
             'checks_ran': facts.get('checks_ran'),
             'reviewer_read_definition': facts.get('reviewer_read_definition'),
@@ -126,7 +138,7 @@ def one_run(job: dict, args, budget: Budget, out_dir: Path) -> dict:
             'final_text': facts['final_text'][:12000],
         })
         state = 'ok' if not problems else 'DOESN\'T COUNT: ' + '; '.join(problems)
-        say(f'  done  {label}: ${facts["cost_usd"] or 0:.2f}, {facts["duration_s"]}s, {state}')
+        say(f'  done  {label}: ${facts["cost_usd"] or 0:.2f}, {ran["wall_seconds"]}s, {state}')
     except EvalError as error:
         record.update({'valid': False, 'problems': [f'evaluation error: {error}'], 'cost_usd': None})
         say(f'  error {label}: {error}')
@@ -157,7 +169,15 @@ def network_ok() -> bool:
 
 def evaluate(args) -> int:
     tasks = load_tasks(args.tasks)
-    auth = codex_agent.auth_mode() if args.agent == 'codex' else agent.auth_mode()
+    if args.agent == 'freehand':
+        freehand_agent.check_sandbox()
+    auth = (freehand_agent.auth_mode() if args.agent == 'freehand'
+            else codex_agent.auth_mode() if args.agent == 'codex'
+            else agent.auth_mode())
+    if args.agent == 'freehand' and auth == 'none':
+        raise EvalError(
+            'No ANTHROPIC_API_KEY is set.  Freehand in the sandbox needs an API key: create '
+            'eval/sandbox/.env with ANTHROPIC_API_KEY=... and pass it with --env-file at docker run.')
     if args.agent == 'codex' and auth == 'login' and not args.use_my_login:
         raise EvalError(
             'No CODEX_API_KEY or OPENAI_API_KEY is set. With one, each run gets a throwaway home and '
@@ -244,22 +264,28 @@ def evaluate(args) -> int:
             record['graded'] = answers[key]
 
     pairwise = {}
+    pair_verdicts = {}
     if side_by_side and not args.no_side_by_side:
         pairs = side_by_side_pairs(records, tasks, arms, out_dir)
         say(f'Comparing {len(pairs)} pairs of changes side by side, under random ids...')
-        verdicts, pair_usd = grade.compare_pairs(pairs, args.grader_model, workdir=root)
+        verdicts, reasons, pair_usd = grade.compare_pairs(pairs, args.grader_model, workdir=root)
         grading_usd += pair_usd
         for pair in pairs:
             verdict = verdicts.get(pair['key'])
             tally = pairwise.setdefault(pair['arm'], {'better': 0, 'worse': 0, 'same': 0, 'unanswered': 0})
             if verdict == pair['arm']:
-                tally['better'] += 1
+                outcome = 'better'
             elif verdict == 'baseline':
-                tally['worse'] += 1
+                outcome = 'worse'
             elif verdict == 'same':
-                tally['same'] += 1
+                outcome = 'same'
             else:
-                tally['unanswered'] += 1
+                outcome = None
+            tally[outcome or 'unanswered'] += 1
+            _, task_id, run_number = pair['key'].rsplit('/', 2)
+            pair_verdicts.setdefault(pair['arm'], []).append({
+                'task': task_id, 'run': int(run_number), 'verdict': outcome,
+                'why': reasons.get(pair['key'], '')})
 
     written = []
     for arm in arms:
@@ -267,6 +293,8 @@ def evaluate(args) -> int:
         results = build_results(arm, mine, args, grading_usd / max(len(arms), 1))
         if arm['name'] in pairwise:
             results['side_by_side'] = pairwise[arm['name']]
+            results['side_by_side_pairs'] = sorted(pair_verdicts.get(arm['name'], []),
+                                                   key=lambda p: (p['task'], p['run']))
         write_json(arm['results'], results)
         written.append((arm, results))
         say(f'Wrote {arm["results"]}')

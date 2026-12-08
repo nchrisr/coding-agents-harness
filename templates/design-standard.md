@@ -1,7 +1,8 @@
 # Design standard
 
 <!-- Becomes the project's docs/design/standard.md. Short on purpose: every rule is something a
-reviewer can point to in a screenshot. Draft, not yet tested by an on/off eval run. Rewrite rules
+reviewer can point to in a screenshot. Setup copies it into projects with screens; the `ui-reviewer`
+checks changes against it. Not yet tested by an on/off eval run. Rewrite rules
 that the first runs show to be vague, and add rules the owner's picks and rejections teach. -->
 
 The rules the UI reviewer judges screens and mockups against. A rule that doesn't fit this project

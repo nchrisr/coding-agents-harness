@@ -15,3 +15,8 @@ export function canViewOrder(user: User, order: Order): boolean {
 export function canRefund(user: User, _order: Order): boolean {
   return user.role === 'admin';
 }
+
+/** Staff and admins ship and deliver orders. */
+export function canHandleParcels(user: User): boolean {
+  return user.role === 'staff' || user.role === 'admin';
+}

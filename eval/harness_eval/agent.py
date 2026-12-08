@@ -11,8 +11,12 @@ from .common import env_flag, which_dirs
 ALLOWED_TOOLS = ['Bash', 'Read', 'Edit', 'Write', 'MultiEdit', 'Glob', 'Grep', 'Agent', 'Task',
                  'TodoWrite', 'Skill', 'SlashCommand']
 # No web access: runs stay comparable, and nothing a task contains can reach out through them.
-DISALLOWED_TOOLS = ['WebFetch', 'WebSearch']
+# Nothing that schedules a later turn either: a run ends when the agent stops. A wakeup whose prompt
+# restarts the task makes one run several, and costs and times stop meaning one run each.
+DISALLOWED_TOOLS = ['WebFetch', 'WebSearch', 'ScheduleWakeup', 'CronCreate', 'CronDelete', 'CronList']
 PROGRAMS = ['claude', 'node', 'npm', 'npx', 'git', 'python3', 'jq']
+# The scorer runs typechecks and tests, not the agent CLI.
+SCORING_PROGRAMS = ['node', 'npm', 'npx', 'git', 'python3', 'jq']
 # Each run's first line. The owner is never there during a run, so every arm is told the same thing.
 PREAMBLE_BUILD = (
     'The owner is away while you work. They have approved this task as written, including any spec '
@@ -83,9 +87,23 @@ def home_changes(before: dict, after: dict) -> list:
 
 def scoring_env(run_dir: Path) -> dict:
     """The environment for the scorer's own type check and tests, which run code the agent wrote:
-    clean, with a throwaway home folder and no sign-in secret."""
-    env = clean_env(run_dir, sign_in=False)
-    return env
+    clean, with a throwaway home folder and no sign-in secret.  Uses SCORING_PROGRAMS (no agent CLI)
+    so it works inside a container that only has freehand, not claude."""
+    run_dir.mkdir(parents=True, exist_ok=True)
+    home = run_dir / 'home'
+    home.mkdir(exist_ok=True)
+    tmp = run_dir / 'tmp'
+    tmp.mkdir(exist_ok=True)
+    empty = run_dir / 'empty.conf'
+    empty.write_text('')
+    return {
+        'HOME': str(home),
+        'PATH': ':'.join(which_dirs(SCORING_PROGRAMS) + ['/usr/bin', '/bin', '/usr/sbin', '/sbin']),
+        'USER': os.environ.get('USER', 'eval'),
+        'TMPDIR': str(tmp),
+        'GIT_CONFIG_GLOBAL': str(empty),
+        'npm_config_userconfig': str(empty),
+    }
 
 
 def clean_env(run_dir: Path, sign_in: bool = True) -> dict:

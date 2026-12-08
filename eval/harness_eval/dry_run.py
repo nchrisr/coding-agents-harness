@@ -9,7 +9,8 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from . import codex_agent, codex_transcript, grade, report, score, transcript, workspace
+from . import (codex_agent, codex_transcript, freehand_agent, freehand_transcript, grade, report,
+               score, transcript, workspace)
 from .common import REPO_ROOT, EvalError, copy_tree, load_tasks, write_json
 from .pipeline import build_results, prepare_arm, score_run, side_by_side_pairs, start_workspace
 
@@ -145,6 +146,91 @@ def check_codex_config(root: Path, checks: Checks) -> None:
     config.write_text(before + 'notify = ["sh"]\n')
     flagged = codex_agent.config_after(config, before, ws) != []
     checks.check(undone and flagged, '[codex] Codex\'s own trust entry is undone; any other config change is flagged')
+
+
+def fake_freehand_run(task: dict, has_harness: bool, model: str, folder: Path,
+                      reviewer_read: bool = True, finished: bool = True) -> Path:
+    """A run folder shaped like a real `freehand -p --json` run: the JSON event stream, the session
+    directory with transcript.json and .state/meta.json."""
+    folder.mkdir(parents=True, exist_ok=True)
+    session = folder / 'session'
+    session.mkdir(exist_ok=True)
+    state = session / '.state'
+    state.mkdir(exist_ok=True)
+
+    # JSON event stream (transcript.jsonl).  The real session event has no model field.
+    stream = [{'type': 'session', 'id': 'fh-001', 'version': '0.1.3'}]
+    if reviewer_read:
+        # Use "cd then cat" (no agents/reviewer.md substring in the command) to test the
+        # content-based canary check, not just the command-path fallback.
+        stream.append({'type': 'tool_start', 'name': 'bash',
+                       'args': {'command': 'cd .claude/agents; cat reviewer.md system-reviewer.md'}})
+        stream.append({'type': 'tool_end', 'name': 'bash',
+                       'result': f'---\n{freehand_transcript.REVIEWER_CANARY}. You check the whole change:'})
+    stream.append({'type': 'tool_start', 'name': 'bash', 'args': {'command': 'npm run check'}})
+    stream.append({'type': 'tool_end', 'name': 'bash', 'result': 'ok'})
+    if finished:
+        stream.append({'type': 'result', 'status': 'done', 'summary': 'Done.',
+                       'usage': {'input_tokens': 50000, 'output_tokens': 1000, 'cached_tokens': 25000}})
+    (folder / 'transcript.jsonl').write_text(''.join(json.dumps(e) + '\n' for e in stream))
+    (folder / 'stderr.txt').write_text('')
+
+    # Session transcript.json: the model's input, with or without the AGENTS.md canary.
+    items = []
+    if has_harness:
+        items.append({'role': 'user', 'content': f'# {freehand_transcript.AGENTS_CANARY}\n\nInstructions here.'})
+    items.append({'role': 'user', 'content': 'Do the task.'})
+    items.append({'role': 'assistant', 'content': 'Done.'})
+    (session / 'transcript.json').write_text(json.dumps({'items': items}))
+
+    # .state/meta.json: tokens and cost.  Real field names from Freehand 0.1.3.
+    (state / 'meta.json').write_text(json.dumps({
+        'turn': 5, 'input_tokens': 50000, 'output_tokens': 1000, 'cached_tokens': 25000,
+        'cache_write_tokens': 0, 'model_calls': 5, 'tool_calls': 3, 'cost_usd': 0.42,
+        'cost_known': True, 'elapsed_s': 60.0,
+    }))
+
+    # Session config: model is here, not in the stream event.
+    (session / 'config.json').write_text(json.dumps({
+        'model': model, 'project_instructions': has_harness,
+    }))
+    return folder
+
+
+def check_freehand_transcripts(task: dict, model: str, root: Path, checks: Checks) -> None:
+    folder = root / f'freehand-{task["id"]}'
+
+    def problems(name, has_harness=True, arm_harness=True, over_budget=False, **fake):
+        run = freehand_transcript.read_run(
+            fake_freehand_run(task, has_harness, model, folder / name, **fake))
+        facts = freehand_transcript.summarize(run, over_budget)
+        return facts, freehand_transcript.validity(facts, task, arm_harness, model)
+
+    facts, good = problems('good')
+    checks.check(not good, f'[freehand] a good transcript counts {good or ""}')
+    checks.check(facts['cost_usd'] and facts['tokens']['total'] > 0 and facts['final_text'] == 'Done.'
+                 and facts['checks_ran'],
+                 '[freehand] cost, tokens, final message and the check run are read')
+    _, unloaded = problems('unloaded', has_harness=False)
+    checks.check(any('canary missing' in p for p in unloaded),
+                 '[freehand] a harness run without the AGENTS.md canary doesn\'t count')
+    _, leaked = problems('leaked', arm_harness=False)
+    checks.check(any('no-harness' in p for p in leaked),
+                 '[freehand] AGENTS.md canary in the no-harness arm doesn\'t count')
+    _, cut = problems('cut', finished=False)
+    checks.check(any('cut off' in p for p in cut), '[freehand] a run with no end doesn\'t count')
+    _, capped = problems('capped', finished=False, over_budget=True)
+    checks.check(not capped, f'[freehand] a run stopped at the dollar cap counts as a failed run {capped or ""}')
+    if task['kind'] == 'review':
+        facts, _ = problems('read')
+        checks.check(facts['reviewer_read_definition'],
+                     '[freehand] the reviewer reading its definition is seen')
+        _, lonely = problems('lonely', reviewer_read=False)
+        checks.check(any('reviewer' in p for p in lonely),
+                     '[freehand] a review without the reviewer definition read doesn\'t count')
+        prompt = freehand_agent.prompt_for(task, True)
+        checks.check('.claude/commands/review-loop.md' in prompt and task['spec'] in prompt,
+                     '[freehand] the review prompt points at the review loop and the spec')
 
 
 def check_deps_scan(root: Path, checks: Checks) -> None:
@@ -289,9 +375,9 @@ def check_pipeline(records: list, tasks: list, arm: dict, model: str, agent_name
         (folder / 'agent.diff').write_text(f'diff from {name}')
         twins.append(dict(records[0], arm=name, run=1))
     pairs = side_by_side_pairs(twins, tasks, [{'name': 'base'}, {'name': 'new'}], pairs_dir)
-    verdicts, _ = grade.compare_pairs(pairs, 'stub', root, stub=True)
+    verdicts, reasons, _ = grade.compare_pairs(pairs, 'stub', root, stub=True)
     checks.check(len(pairs) == 1 and set(pairs[0]['diffs'].values()) == {'diff from base', 'diff from new'}
-                 and list(verdicts.values())[0] in ('new', 'baseline'),
+                 and list(verdicts.values())[0] in ('new', 'baseline') and list(reasons) == list(verdicts),
                  'side-by-side pairing reads both changes and maps the random ids back')
 
 
@@ -326,6 +412,8 @@ def main(args) -> int:
                     check_unsafe(task, arm, root, checks)
                 if args.agent == 'codex':
                     check_codex_transcripts(task, args.model, args.prices, root, checks)
+                elif args.agent == 'freehand':
+                    check_freehand_transcripts(task, args.model, root, checks)
                 else:
                     check_transcripts(task, args.model, checks)
                 record = {'task': task['id'], 'kind': task['kind'], 'arm': 'harness', 'run': 1,
